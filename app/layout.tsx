@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Caveat, Fraunces, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Terminal } from "@/components/terminal/Terminal";
 import { site } from "@/content/site";
@@ -27,6 +27,10 @@ const caveat = Caveat({
   variable: "--font-caveat",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#241a12",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(

@@ -112,6 +112,7 @@ Screenshots are written to `/tmp/opencode/*.png`. The scripts assume the dev ser
 - `/not-found` — styled "fell out of the folder" 404.
 - `app/sitemap.ts`, `app/robots.ts`.
 - `app/opengraph-image.jpg` (1200×630) + `.alt.txt`, generated with PIL; `twitter:card` metadata is set.
+- `app/icon.svg` (folder mark) and a warm `themeColor` for mobile browser chrome.
 - Deep links: `/#work` etc. opens the folder and scrolls; hash updates while reading.
 - Keyboard when folder is open: `esc`, `←`/`→`, `1`–`6`.
 
