@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { complete, run, type OutputLine } from "./commands";
 
@@ -33,6 +34,7 @@ export function Terminal() {
   const [history, setHistory] = useState<string[]>([]);
   const [histPos, setHistPos] = useState<number | null>(null);
 
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
@@ -107,17 +109,28 @@ export function Terminal() {
       setHistPos(null);
 
       if (result.navigate) {
-        window.dispatchEvent(
-          new CustomEvent<string>("casefile:open", { detail: result.navigate }),
-        );
+        const target = result.navigate;
+        if (window.location.pathname === "/") {
+          window.dispatchEvent(new CustomEvent<string>("casefile:open", { detail: target }));
+        } else {
+          router.push(`/#${target}`);
+        }
         window.setTimeout(() => setOpen(false), 320);
+      }
+
+      if (result.href) {
+        const target = result.href;
+        window.setTimeout(() => {
+          setOpen(false);
+          router.push(target);
+        }, 300);
       }
 
       if (result.close) {
         window.setTimeout(() => setOpen(false), 380);
       }
     },
-    [cwd, history],
+    [cwd, history, router],
   );
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -165,7 +178,7 @@ export function Terminal() {
       <button
         type="button"
         onClick={openShell}
-        className="group fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-paper/20 bg-[#1b120b]/85 px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.2em] text-paper/70 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)] backdrop-blur transition-colors hover:border-sun hover:text-sun"
+        className="group fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-paper/20 bg-[#1b120b]/85 px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.2em] text-paper/70 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)] backdrop-blur transition-colors hover:border-sun hover:text-sun print:hidden"
         aria-label="Open terminal"
       >
         <span aria-hidden className="text-sun">
@@ -179,7 +192,7 @@ export function Terminal() {
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-stretch justify-center bg-[#0a0603]/70 backdrop-blur-[3px] sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-stretch justify-center bg-[#0a0603]/70 backdrop-blur-[3px] print:hidden sm:items-center sm:p-6"
           onClick={() => setOpen(false)}
           role="presentation"
         >

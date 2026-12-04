@@ -17,7 +17,7 @@ export type ShellResult = {
   clear?: boolean;
   close?: boolean;
   navigate?: string;
-  download?: string;
+  href?: string;
 };
 
 type FileNode = { type: "file"; lines: string[] };
@@ -230,7 +230,7 @@ export function run(raw: string, state: ShellState): ShellResult {
           out("  whoami            who is this"),
           out("  date              current time"),
           out("  history           command history"),
-          out("  resume            download the resume"),
+          out("  resume            open the printable resume"),
           out("  contact           show contact details"),
           out("  neofetch          system info"),
           out("  clear             clear the screen"),
@@ -270,8 +270,30 @@ export function run(raw: string, state: ShellState): ShellResult {
     case "open": {
       if (!rest) return { lines: [error("open: what should I open? (try `open work`)")] };
       const cleaned = rest.replace(/\.md$/, "").replace(/\/$/, "");
-      const section = cleaned.split("/")[0];
+      const [section, slug] = cleaned.split("/");
       const match = sectionTabs.find((tab) => tab.id === section);
+
+      if (section === "work" && slug) {
+        const project = site.projects.find((item) => item.slug === slug);
+        if (project) {
+          return {
+            lines: [accent(`opening ${project.title} …`), dim("pulling the case study.")],
+            href: `/work/${slug}`,
+          };
+        }
+        return { lines: [error(`open: work/${slug}: no such case study`)] };
+      }
+
+      if (section === "writing" && slug) {
+        const post = site.posts.find((item) => item.slug === slug);
+        if (post) {
+          return {
+            lines: [accent(`opening “${post.title}” …`), dim("unfolding the page.")],
+            href: `/writing/${slug}`,
+          };
+        }
+        return { lines: [error(`open: writing/${slug}: no such post`)] };
+      }
 
       if (match) {
         return {
@@ -279,8 +301,8 @@ export function run(raw: string, state: ShellState): ShellResult {
           navigate: match.id,
         };
       }
-      if (cleaned === "resume.pdf" || cleaned === "resume") {
-        return { lines: [accent("opening resume …")], navigate: "resume" };
+      if (cleaned === "resume.pdf") {
+        return { lines: [accent("opening resume …")], href: "/resume" };
       }
       return { lines: [error(`open: ${rest}: no such section`)] };
     }
@@ -308,9 +330,9 @@ export function run(raw: string, state: ShellState): ShellResult {
       return {
         lines: [
           accent("resume.pdf"),
-          dim("The real PDF is still being typed. For now: open resume."),
+          dim("Opening the printable sheet — save it as PDF from the print dialog."),
         ],
-        navigate: "resume",
+        href: "/resume",
       };
 
     case "contact":

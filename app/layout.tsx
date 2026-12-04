@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Fraunces, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Terminal } from "@/components/terminal/Terminal";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -28,6 +29,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://ostine-chen.vercel.app",
+  ),
   title: {
     default: `${site.name} — ${site.role}`,
     template: `%s — ${site.name}`,
@@ -49,7 +53,10 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${newsreader.variable} ${jetbrains.variable} ${caveat.variable}`}
     >
-      <body className="grain">{children}</body>
+      <body className="grain">
+        {children}
+        <Terminal />
+      </body>
     </html>
   );
 }

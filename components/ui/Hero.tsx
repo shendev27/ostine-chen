@@ -31,23 +31,21 @@ export function Hero() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
   const select = useCallback((id: string) => {
     const index = sectionTabs.findIndex((section) => section.id === id);
     if (index >= 0) setActive(index);
     setOpen(true);
+    window.history.replaceState(null, "", `#${id}`);
     window.setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 140);
   }, []);
+
+  // arrive from a deep link / the terminal on another page
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#\/?/, "");
+    if (hash && sectionTabs.some((section) => section.id === hash)) select(hash);
+  }, [select]);
 
   // the terminal asks the folder to open a section
   useEffect(() => {
@@ -78,6 +76,48 @@ export function Hero() {
       Math.min(sectionTabs.length - 1, Math.max(0, current + direction)),
     );
   }, []);
+
+  // while the file is open: esc closes, arrows flip, 1–6 jump
+  useEffect(() => {
+    if (!open) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        flip(1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        flip(-1);
+      } else if (/^[1-6]$/.test(event.key)) {
+        jumpTo(sectionTabs[Number(event.key) - 1].id);
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, flip, jumpTo]);
+
+  // keep the hash on the current page while reading
+  useEffect(() => {
+    if (!open) return;
+    const id = sectionTabs[active]?.id;
+    if (id) window.history.replaceState(null, "", `#${id}`);
+  }, [active, open]);
 
   return (
     <section className="desk-scene relative min-h-svh overflow-hidden">

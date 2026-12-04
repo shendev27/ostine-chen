@@ -1,15 +1,11 @@
 import Image from "next/image";
 import { site } from "@/content/site";
+import { Gallery } from "./Gallery";
+import { formatShortDate } from "@/lib/date";
+import Link from "next/link";
 import { PaperSection } from "./PaperSection";
 
-const skills = [
-  "TypeScript / JavaScript",
-  "Python",
-  "React · Next.js",
-  "PyTorch · scikit-learn",
-  "Postgres · SQL",
-  "Three.js / WebGL",
-];
+const skills = Object.values(site.skills).flat();
 
 export function DocumentView() {
   return (
@@ -79,7 +75,17 @@ export function DocumentView() {
                       <span>{project.year}</span>
                     </span>
                   </div>
-                  <h3 className="mt-2 font-display text-[1.55rem] leading-tight">{project.title}</h3>
+                  <h3 className="mt-2 font-display text-[1.55rem] leading-tight">
+                    <Link
+                      href={`/work/${project.slug}`}
+                      className="underline-offset-4 transition-colors group-hover:text-stamp hover:underline"
+                    >
+                      {project.title}
+                      <span aria-hidden className="ml-2 font-mono text-[0.6rem] align-middle text-stamp/45">
+                        ↗
+                      </span>
+                    </Link>
+                  </h3>
                   <p className="mt-1.5 max-w-2xl font-serif leading-relaxed text-ink/70">
                     {project.summary}
                   </p>
@@ -107,16 +113,12 @@ export function DocumentView() {
                 <article className="group border-b border-dashed border-ink/15 py-4 last:border-0">
                   <div className="flex items-baseline justify-between gap-4 font-mono text-[0.58rem] uppercase tracking-[0.18em] text-ink/40">
                     <span>{String(i + 1).padStart(2, "0")}</span>
-                    <time dateTime={post.date}>
-                      {new Date(post.date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </time>
+                    <time dateTime={post.date}>{formatShortDate(post.date)}</time>
                   </div>
                   <h3 className="mt-1.5 font-display text-xl leading-snug transition-colors group-hover:text-stamp sm:text-2xl">
-                    {post.title}
+                    <Link href={`/writing/${post.slug}`} className="underline-offset-4 hover:underline">
+                      {post.title}
+                    </Link>
                   </h3>
                   <p className="mt-1 max-w-2xl font-serif text-[0.98rem] leading-relaxed text-ink/65">
                     {post.summary}
@@ -162,16 +164,14 @@ export function DocumentView() {
                 one printed copy, slightly coffee-stained.
               </p>
               <div>
-                <button
-                  type="button"
-                  disabled
-                  className="w-full cursor-not-allowed rounded-sm border border-ink/20 bg-paper-deep/50 px-4 py-3 font-mono text-[0.6rem] uppercase tracking-[0.22em] text-ink/45"
-                  title="Resume PDF coming soon"
+                <Link
+                  href="/resume"
+                  className="block w-full rounded-sm bg-ink px-4 py-3 text-center font-mono text-[0.6rem] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-stamp"
                 >
-                  ⤓ Download PDF · soon
-                </button>
+                  ⤓ Open printable resume
+                </Link>
                 <p className="mt-2 text-center font-mono text-[0.5rem] uppercase tracking-[0.18em] text-ink/30">
-                  Placeholder
+                  Save as PDF from the print dialog
                 </p>
               </div>
             </div>
@@ -180,37 +180,10 @@ export function DocumentView() {
 
         {/* 05 — GALLERY */}
         <PaperSection id="gallery" index="05" title="Gallery">
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {site.gallery.map((item, i) => (
-              <li key={i}>
-                <figure className="group">
-                  <div className="relative aspect-[4/3] overflow-hidden bg-paper-deep/70 shadow-[0_10px_24px_-12px_rgba(10,6,3,0.6)]">
-                    {item.src ? (
-                      <Image
-                        src={item.src}
-                        alt={item.alt}
-                        fill
-                        sizes="(max-width: 640px) 50vw, 300px"
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="grid h-full place-items-center bg-[linear-gradient(135deg,#e7d7b8,#cdb489_55%,#b89f76)]">
-                        <span className="font-mono text-[0.5rem] uppercase tracking-[0.24em] text-ink/35">
-                          Placeholder
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <figcaption className="mt-2 flex items-baseline justify-between gap-2">
-                    <span className="font-hand text-lg text-ink/60">{item.caption}</span>
-                    <span className="font-mono text-[0.48rem] uppercase tracking-[0.15em] text-ink/30">
-                      {item.meta}
-                    </span>
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
+          <Gallery items={site.gallery} />
+          <p className="mt-5 font-mono text-[0.5rem] uppercase tracking-[0.18em] text-ink/30">
+            Click a frame to open the contact sheet · esc to close
+          </p>
         </PaperSection>
 
         {/* 06 — CONTACT */}

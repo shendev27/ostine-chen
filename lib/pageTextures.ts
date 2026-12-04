@@ -341,7 +341,6 @@ export function makePageTexture(id: string) {
   painters[section.id]?.(ctx);
   footer(ctx, sectionTabs.indexOf(section));
 
-  if (id === "about") (window as unknown as { __pageCanvas?: HTMLCanvasElement }).__pageCanvas = canvas;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;

@@ -103,6 +103,15 @@ body {
   }
 }
 
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .grain::after {
+    display: none;
+  }
+}
+
 /* paper edge: a soft deckle + inner shadow */.paper-card {
   background:
     radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
