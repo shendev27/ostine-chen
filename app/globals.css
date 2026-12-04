@@ -114,7 +114,7 @@ body {
 
 .desk-scene::before {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(10, 6, 3, 0.55) 100%);
