@@ -1,24 +1,82 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { SceneLayer } from "@/components/scene/SceneLayer";
 import { site } from "@/content/site";
 import { sectionTabs } from "@/lib/sections";
 
 export function Hero() {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+
+  // keep the 3D folder in sync with whichever section is crossing the viewport
+  useEffect(() => {
+    const ids = sectionTabs.map((section) => section.id);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (!visible.length) return;
+        const target = visible.sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const index = ids.indexOf(target.target.id);
+        if (index >= 0) setActive(index);
+      },
+      { rootMargin: "-44% 0px -44% 0px", threshold: [0, 0.1, 0.5, 1] },
+    );
+
+    ids.forEach((id) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const select = useCallback((id: string) => {
+    const index = sectionTabs.findIndex((section) => section.id === id);
+    if (index >= 0) setActive(index);
     setOpen(true);
     window.setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 140);
   }, []);
 
+  const jumpTo = useCallback((id: string) => {
+    const index = sectionTabs.findIndex((section) => section.id === id);
+    if (index >= 0) setActive(index);
+  }, []);
+
+  const toggle = useCallback((next: boolean) => {
+    setOpen(next);
+    if (next && window.matchMedia("(max-width: 820px)").matches) {
+      window.setTimeout(() => {
+        document.getElementById("desk")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 120);
+    }
+  }, []);
+
+  const flip = useCallback((direction: 1 | -1) => {
+    setActive((current) =>
+      Math.min(sectionTabs.length - 1, Math.max(0, current + direction)),
+    );
+  }, []);
+
   return (
     <section className="desk-scene relative min-h-svh overflow-hidden">
       {/* text layer */}
-      <div className="relative z-10 mx-auto flex max-w-6xl flex-col px-5 pt-10 sm:px-8 md:min-h-svh md:justify-center md:py-16">
+      <div
+        className={`relative z-10 mx-auto flex max-w-6xl flex-col px-5 pt-10 transition-opacity duration-700 sm:px-8 md:min-h-svh md:justify-center md:py-16 ${
+          open ? "md:pointer-events-none md:opacity-0" : ""
+        }`}
+      >
         <article className="w-full max-w-[27rem] rotate-[-0.4deg]">
           {/* manila tab */}
           <div className="folder-tab absolute -mt-[1.85rem] ml-8 rounded-t-md px-5 py-1.5 font-mono text-[0.6rem] uppercase tracking-[0.3em] text-ink/80">
@@ -48,21 +106,31 @@ export function Hero() {
 
             <div className="mt-7 border-t border-dashed border-ink/20 pt-4">
               <ul className="grid grid-cols-2 gap-x-7 gap-y-1">
-                {sectionTabs.map((section) => (
-                  <li key={section.id}>
-                    <button
-                      type="button"
-                      onClick={() => select(section.id)}
-                      className="group flex w-full items-baseline font-mono text-[0.62rem] uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-stamp"
-                    >
-                      <span className="text-stamp/60 transition-colors group-hover:text-stamp">
-                        {section.index}
-                      </span>
-                      <span className="leader" />
-                      <span>{section.label}</span>
-                    </button>
-                  </li>
-                ))}
+                {sectionTabs.map((section) => {
+                  const isActive = section.id === sectionTabs[active]?.id;
+                  return (
+                    <li key={section.id}>
+                      <button
+                        type="button"
+                        onClick={() => select(section.id)}
+                        className={`group flex w-full items-baseline font-mono text-[0.62rem] uppercase tracking-[0.16em] transition-colors hover:text-stamp ${
+                          isActive ? "text-stamp" : "text-ink-soft"
+                        }`}
+                        aria-current={isActive ? "true" : undefined}
+                      >
+                        <span
+                          className={`transition-colors ${
+                            isActive ? "text-stamp" : "text-stamp/60 group-hover:text-stamp"
+                          }`}
+                        >
+                          {section.index}
+                        </span>
+                        <span className="leader" />
+                        <span>{section.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
@@ -70,7 +138,7 @@ export function Hero() {
               <p className="font-hand text-xl text-ink/60">everything&apos;s in the folder</p>
               <button
                 type="button"
-                onClick={() => setOpen((value) => !value)}
+                onClick={() => toggle(!open)}
                 className="stamp -rotate-6 px-3 py-1 font-mono text-[0.58rem] font-bold transition-opacity hover:opacity-100"
                 aria-pressed={open}
               >
@@ -98,10 +166,17 @@ export function Hero() {
 
       {/* 3D desk: in flow under the card on mobile, full-bleed behind it on desktop */}
       <div
+        id="desk"
         aria-hidden
         className="relative h-[46svh] w-full md:absolute md:inset-0 md:h-full"
       >
-        <SceneLayer open={open} onToggle={() => setOpen((value) => !value)} onSelect={select} />
+        <SceneLayer
+          open={open}
+          active={active}
+          onToggle={() => toggle(!open)}
+          onTab={jumpTo}
+          onFlip={flip}
+        />
 
         {/* cinematic vignette */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_58%_42%,transparent_30%,rgba(8,5,2,0.62)_100%)]" />
@@ -109,6 +184,41 @@ export function Hero() {
         {/* blend the top edge of the scene on mobile */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#241a12] to-transparent md:hidden" />
       </div>
+
+      {/* reader chrome, desktop only */}
+      {open ? (
+        <button
+          type="button"
+          onClick={() => toggle(false)}
+          className="fixed right-4 top-4 z-40 rounded-full border border-paper/25 bg-[#241a12]/75 px-3 py-2 font-mono text-[0.55rem] uppercase tracking-[0.18em] text-paper/80 backdrop-blur transition-colors hover:border-sun hover:text-sun md:hidden"
+        >
+          Close ✕
+        </button>
+      ) : null}
+
+      {open ? (
+        <div className="pointer-events-none absolute inset-0 z-20 hidden md:block">
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-8 py-6">
+            <span className="font-mono text-[0.58rem] uppercase tracking-[0.3em] text-paper/60 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)]">
+              Case File № 001 — open
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="pointer-events-auto rounded-full border border-paper/25 px-4 py-2 font-mono text-[0.55rem] uppercase tracking-[0.22em] text-paper/80 transition-colors hover:border-sun hover:text-sun"
+            >
+              Close file ✕
+            </button>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 px-8 py-6 font-mono text-[0.55rem] uppercase tracking-[0.22em] text-paper/45 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)]">
+            <span className="text-sun/90">
+              {sectionTabs[active].index} / 06 · {sectionTabs[active].label}
+            </span>
+            <span className="text-paper/40">drag · tabs · scroll</span>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -11,11 +11,13 @@ import { Props } from "./Props";
 
 export type SceneCanvasProps = {
   open: boolean;
+  active: number;
   onToggle: () => void;
-  onSelect: (id: string) => void;
+  onTab: (id: string) => void;
+  onFlip: (direction: 1 | -1) => void;
 };
 
-export default function SceneCanvas({ open, onToggle, onSelect }: SceneCanvasProps) {
+export default function SceneCanvas({ open, active, onToggle, onTab, onFlip }: SceneCanvasProps) {
   const [compact, setCompact] = useState(false);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export default function SceneCanvas({ open, onToggle, onSelect }: SceneCanvasPro
 
       <Props reduced={compact} />
 
-      <Folder open={open} onToggle={onToggle} onSelect={onSelect} />
+      <Folder open={open} active={active} onToggle={onToggle} onTab={onTab} onFlip={onFlip} />
 
       <ContactShadows
         position={[0, 0.003, 0.1]}
@@ -56,7 +58,7 @@ export default function SceneCanvas({ open, onToggle, onSelect }: SceneCanvasPro
         resolution={compact ? 512 : 1024}
       />
 
-      <CameraRig />
+      <CameraRig open={open} />
     </Canvas>
   );
 }

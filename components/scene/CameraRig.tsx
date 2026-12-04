@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-/** Fixed cinematic angle with a gentle pointer parallax. */
-export function CameraRig() {
+/** Fixed cinematic angle with a gentle pointer parallax, dollying in when the folder opens. */
+export function CameraRig({ open }: { open: boolean }) {
   const pointer = useThree((state) => state.pointer);
   const size = useThree((state) => state.size);
   const camera = useThree((state) => state.camera);
@@ -17,14 +17,22 @@ export function CameraRig() {
     const narrow = size.width < 820;
 
     if (narrow) {
-      desired.set(1.0 + pointer.x * 0.1, 2.8 + pointer.y * 0.06, 4.9);
-      lookAt.set(1.0, -0.08, 0);
+      desired.set(
+        1.0 + pointer.x * 0.08,
+        (open ? 2.45 : 2.8) + pointer.y * 0.05,
+        open ? 3.3 : 4.9,
+      );
+      lookAt.set(1.0, open ? 0.02 : -0.08, 0);
     } else {
-      desired.set(0.45 + pointer.x * 0.18, 3.0 + pointer.y * 0.1, 4.8);
-      lookAt.set(0.6, 0.12, 0);
+      desired.set(
+        (open ? 1.2 : 0.45) + pointer.x * 0.12,
+        (open ? 2.55 : 3.0) + pointer.y * 0.07,
+        open ? 2.6 : 4.8,
+      );
+      lookAt.set(open ? 1.2 : 0.6, open ? 0.05 : 0.12, 0);
     }
 
-    camera.position.lerp(desired, 1 - Math.exp(-3.4 * delta));
+    camera.position.lerp(desired, 1 - Math.exp(-(open ? 4.2 : 3.4) * delta));
     camera.lookAt(lookAt);
   });
 

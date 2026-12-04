@@ -1,29 +1,33 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { makeCoverLabelTexture, makePaperTexture, makeTabTexture } from "@/lib/textures";
+import { makePageTexture } from "@/lib/pageTextures";
 import { sectionTabs } from "@/lib/sections";
 
 type FolderProps = {
   open: boolean;
+  active: number;
   onToggle: () => void;
-  onSelect: (id: string) => void;
+  onTab: (id: string) => void;
+  onFlip: (direction: 1 | -1) => void;
 };
 
 const damp = THREE.MathUtils.damp;
-const PAGE_COUNT = 6;
 
-export function Folder({ open, onToggle, onSelect }: FolderProps) {
+export function Folder({ open, active, onToggle, onTab, onFlip }: FolderProps) {
   const cover = useRef<THREE.Group>(null);
+  const pageRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const dragStart = useRef<number | null>(null);
 
   const manila = useMemo(() => makePaperTexture("#d9b382"), []);
-  const paper = useMemo(() => makePaperTexture("#f2e8d5"), []);
   const label = useMemo(
     () => makeCoverLabelTexture("Ostine Chen", "SOFTWARE ENGINEER · CASE FILE № 001"),
     [],
   );
+  const pageTextures = useMemo(() => sectionTabs.map((tab) => makePageTexture(tab.id)), []);
   const tabs = useMemo(
     () =>
       sectionTabs.map((section) => ({
@@ -36,38 +40,79 @@ export function Folder({ open, onToggle, onSelect }: FolderProps) {
   const targetRotation = open ? -2.8 : 0;
 
   useFrame((_, delta) => {
-    const group = cover.current;
-    if (!group) return;
-    group.rotation.x = damp(group.rotation.x, targetRotation, 4.2, delta);
+    if (cover.current) {
+      cover.current.rotation.x = damp(cover.current.rotation.x, targetRotation, 4.2, delta);
+    }
+
+    pageRefs.current.forEach((mesh, i) => {
+      if (!mesh) return;
+      const material = mesh.material as THREE.MeshBasicMaterial;
+      const isActive = i === active;
+
+      const targetY = isActive ? 0.079 : i < active ? 0.36 : 0.05 - i * 0.0008;
+      const targetX = isActive ? 0 : i < active ? -0.3 : 0;
+      const targetTilt = isActive ? 0 : i < active ? -0.16 : 0.04;
+
+      mesh.position.y = damp(mesh.position.y, targetY, isActive ? 9 : 6, delta);
+      mesh.position.x = damp(mesh.position.x, targetX, 6, delta);
+      mesh.rotation.z = damp(mesh.rotation.z, targetTilt, 6, delta);
+      material.opacity = damp(material.opacity, isActive ? 1 : 0, isActive ? 10 : 7, delta);
+    });
   });
 
-  const setCursor = (active: boolean) => {
-    document.body.style.cursor = active ? "pointer" : "auto";
+  const setCursor = (cursor: string) => {
+    document.body.style.cursor = cursor;
+  };
+
+  const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    dragStart.current = event.nativeEvent.clientX;
+    setCursor("grabbing");
+  };
+
+  const handlePointerUp = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    setCursor("grab");
+    const start = dragStart.current;
+    dragStart.current = null;
+    if (start === null) return;
+
+    const dx = event.nativeEvent.clientX - start;
+    if (dx < -40) onFlip(1);
+    else if (dx > 40) onFlip(-1);
+    else onFlip(1);
   };
 
   return (
-    <group position={[1.06, 0, 0.04]} rotation={[0, -0.38, 0]}>
+    <group position={[1.24, 0, 0.04]} rotation={[0, -0.38, 0]}>
       {/* back panel */}
       <mesh position={[0, 0.02, 0]} receiveShadow castShadow>
         <boxGeometry args={[2.6, 0.04, 1.8]} />
         <meshStandardMaterial map={manila} color="#ffffff" roughness={0.9} metalness={0.01} />
       </mesh>
 
-      {/* the papers inside */}
-      {Array.from({ length: PAGE_COUNT }).map((_, i) => (
+      {/* the pages */}
+      {sectionTabs.map((section, i) => (
         <mesh
-          key={i}
-          rotation={[-Math.PI / 2, 0, (i - PAGE_COUNT / 2) * 0.006]}
-          position={[(i - PAGE_COUNT / 2) * 0.004, 0.049 + i * 0.0052, -0.02 + i * 0.004]}
-          onClick={(event) => {
-            event.stopPropagation();
-            onSelect(sectionTabs[i % sectionTabs.length].id);
+          key={section.id}
+          ref={(el) => {
+            pageRefs.current[i] = el;
           }}
-          onPointerOver={() => setCursor(true)}
-          onPointerOut={() => setCursor(false)}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, 0.05 + i * 0.001, 0.02]}
+          raycast={i === active ? undefined : () => null}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerOver={() => setCursor("grab")}
+          onPointerOut={() => setCursor("auto")}
         >
-          <planeGeometry args={[2.36, 1.56]} />
-          <meshStandardMaterial map={paper} color="#ffffff" roughness={0.95} side={THREE.DoubleSide} />
+          <planeGeometry args={[2.34, 1.55]} />
+          <meshBasicMaterial
+            map={pageTextures[i]}
+            toneMapped={false}
+            transparent
+            side={THREE.DoubleSide}
+          />
         </mesh>
       ))}
 
@@ -79,13 +124,19 @@ export function Folder({ open, onToggle, onSelect }: FolderProps) {
           rotation={[-Math.PI / 2, 0, 0]}
           onClick={(event) => {
             event.stopPropagation();
-            onSelect(tab.id);
+            onTab(tab.id);
           }}
-          onPointerOver={() => setCursor(true)}
-          onPointerOut={() => setCursor(false)}
+          onPointerOver={() => setCursor("pointer")}
+          onPointerOut={() => setCursor("auto")}
         >
           <planeGeometry args={[0.48, 0.12]} />
-          <meshStandardMaterial map={tab.texture} roughness={0.9} side={THREE.DoubleSide} />
+          <meshStandardMaterial
+            map={tab.texture}
+            roughness={0.9}
+            side={THREE.DoubleSide}
+            emissive={i === active ? "#b23a2e" : "#000000"}
+            emissiveIntensity={i === active ? 0.22 : 0}
+          />
         </mesh>
       ))}
 
@@ -99,8 +150,8 @@ export function Folder({ open, onToggle, onSelect }: FolderProps) {
             event.stopPropagation();
             onToggle();
           }}
-          onPointerOver={() => setCursor(true)}
-          onPointerOut={() => setCursor(false)}
+          onPointerOver={() => setCursor("pointer")}
+          onPointerOut={() => setCursor("auto")}
         >
           <boxGeometry args={[2.6, 0.03, 1.8]} />
           <meshStandardMaterial map={manila} color="#ffffff" roughness={0.86} metalness={0.01} />
@@ -113,8 +164,8 @@ export function Folder({ open, onToggle, onSelect }: FolderProps) {
             event.stopPropagation();
             onToggle();
           }}
-          onPointerOver={() => setCursor(true)}
-          onPointerOut={() => setCursor(false)}
+          onPointerOver={() => setCursor("pointer")}
+          onPointerOut={() => setCursor("auto")}
         >
           <planeGeometry args={[0.98, 0.61]} />
           <meshStandardMaterial map={label} transparent roughness={0.92} />
