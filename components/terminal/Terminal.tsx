@@ -284,7 +284,7 @@ export function Terminal() {
                 <span className="h-2.5 w-2.5 rounded-full bg-[#7d8f5a]" />
               </span>
               <span className="flex-1 truncate text-center font-mono text-[0.58rem] uppercase tracking-[0.22em] text-paper/45">
-                ostine@desk — {promptFor(cwd)}
+                chendev@fedora — {promptFor(cwd)}
               </span>
               <button
                 type="button"
@@ -312,7 +312,7 @@ export function Terminal() {
               {entries.map((entry) => (
                 <div key={entry.id} className="mt-3">
                   <p className="flex flex-wrap items-baseline gap-x-2 text-paper/45">
-                    <span className="text-sun/90">ostine@desk</span>
+                    <span className="text-sun/90">chendev@fedora</span>
                     <span className="text-stamp">{promptFor(entry.cwd)}</span>
                     <span className="text-paper/30">$</span>
                     <span className="text-paper/80">{entry.command}</span>
@@ -334,7 +334,7 @@ export function Terminal() {
               }}
               className="flex items-baseline gap-2 border-t border-paper/10 bg-[#191108] px-4 py-3 font-mono text-[0.78rem] sm:px-6"
             >
-              <span className="text-sun/90">ostine@desk</span>
+              <span className="text-sun/90">chendev@fedora</span>
               <span className="text-stamp">{promptFor(cwd)}</span>
               <span className="text-paper/30">$</span>
               <input

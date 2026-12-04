@@ -189,11 +189,7 @@ export const FASTFETCH_INFO = [
   "OS: Fedora Linux 43 (Workstation Edition) x86_64",
   "Host: 21J6S0HT00 (ThinkPad P14s Gen 3)",
   "Kernel: Linux 7.3.3-100.fc43.x86_64",
-  "Uptime: 2 days, 4 hours, 17 mins",
   "Shell: bash 5.3.0",
-  'Display (DELL SP2309W): 2048x1152 in 23", 60 Hz [External]',
-  'Display (ASUSTek COMPUTER INC 27"): 1920x1080 in 27", 60 Hz [External]',
-  'Display (LEN403D): 1920x1200 @ 1.25x in 14", 60 Hz [Built-in] *',
   "Desktop Environment: GNOME 49.10",
   "Window Manager: Mutter (Wayland)",
   "WM Theme: Adwaita",
@@ -287,7 +283,7 @@ export function run(raw: string, state: ShellState): ShellResult {
     }
 
     case "pwd":
-      return { lines: [out(state.cwd ? `/home/ostine/${state.cwd}` : "/home/ostine")] };
+      return { lines: [out(state.cwd ? `/home/chendev/${state.cwd}` : "/home/chendev")] };
 
     case "cat": {
       if (!rest) return { lines: [error("cat: missing file operand")] };

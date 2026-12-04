@@ -98,7 +98,7 @@ Screenshots are written to `/tmp/opencode/*.png`. The scripts assume the dev ser
 - `components/terminal/Terminal.tsx` — warm CRT overlay, title bar, scanlines, animated entrance, autofocus, focus trap, `~` / backtick to open, `esc` to close, command history (`↑`/`↓`), tab completion, quick-command chips, floating trigger.
 - `components/terminal/commands.ts` — virtual filesystem built from `content/site.ts`.
   - Commands: `help`, `ls`, `cd`, `pwd`, `cat`, `open`, `whoami`, `date`, `history`, `resume`, `contact`, `fastfetch`, `clear`, `exit`.
-  - `fastfetch` shows the Fedora logo and a curated system sheet (OS, host, kernel, uptime, shell, displays, desktop/theme, terminal, locale); the logo and info sit side by side on desktop and stack on narrow screens. `neofetch` prints a pointer to `fastfetch`.
+  - `fastfetch` shows the Fedora logo and a curated system sheet (OS, host, kernel, shell, desktop/theme, terminal, locale); the logo and info sit side by side on desktop and stack on narrow screens. `neofetch` prints a pointer to `fastfetch`.
   - Easter eggs: `theme`, `train`, `sudo hire-me`, `make`, `rm`, `echo`.
   - `open work/<slug>` and `open writing/<slug>` route to detail pages.
   - `open <section>` flips the folder on the home page or pushes `/#section` from other routes.

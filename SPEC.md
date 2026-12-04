@@ -144,7 +144,7 @@ Plus:
 Full-screen sepia CRT overlay, toggled by `` ` `` or a corner button. Shares `content/site.ts` with the 3D pages.
 
 ```
-ostine@desk ~ % whoami
+chendev@fedora ~ $ whoami
 Ostine Chen — Software Engineer · AI & ML
 ```
 
