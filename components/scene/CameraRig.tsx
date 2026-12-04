@@ -18,11 +18,11 @@ export function CameraRig({ open }: { open: boolean }) {
 
     if (narrow) {
       desired.set(
-        1.0 + pointer.x * 0.08,
-        (open ? 2.45 : 2.8) + pointer.y * 0.05,
-        open ? 3.3 : 4.9,
+        (open ? 1.36 : 1.32) + pointer.x * 0.06,
+        (open ? 2.4 : 2.9) + pointer.y * 0.04,
+        open ? 3.55 : 5.1,
       );
-      lookAt.set(1.0, open ? 0.02 : -0.08, 0);
+      lookAt.set(open ? 1.34 : 1.34, open ? 0.02 : -0.04, 0);
     } else {
       desired.set(
         (open ? 1.2 : 0.45) + pointer.x * 0.12,

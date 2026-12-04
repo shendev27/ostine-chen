@@ -64,11 +64,13 @@ export function Hero() {
 
   const toggle = useCallback((next: boolean) => {
     setOpen(next);
-    if (next && window.matchMedia("(max-width: 820px)").matches) {
-      window.setTimeout(() => {
-        document.getElementById("desk")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 120);
-    }
+    if (!window.matchMedia("(max-width: 820px)").matches) return;
+
+    window.setTimeout(() => {
+      document
+        .getElementById(next ? "desk" : "hero")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
   }, []);
 
   const flip = useCallback((direction: 1 | -1) => {
@@ -120,7 +122,7 @@ export function Hero() {
   }, [active, open]);
 
   return (
-    <section className="desk-scene relative min-h-svh overflow-hidden">
+    <section id="hero" className="desk-scene relative min-h-svh overflow-hidden">
       {/* text layer */}
       <div
         className={`relative z-10 mx-auto flex max-w-6xl flex-col px-5 pt-10 transition-opacity duration-700 sm:px-8 md:min-h-svh md:justify-center md:py-16 ${

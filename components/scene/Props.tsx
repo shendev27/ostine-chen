@@ -51,7 +51,7 @@ export function Props({ reduced = false }: { reduced?: boolean }) {
 
       {/* paper clip resting on the folder */}
       <mesh
-        position={[1.35, 0.135, -0.35]}
+        position={[1.4, 0.135, -0.82]}
         rotation={[-Math.PI / 2, 0, 0.5]}
         scale={[0.8, 1.45, 0.8]}
         castShadow
