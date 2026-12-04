@@ -120,6 +120,7 @@ Screenshots are written to `/tmp/opencode/*.png`. The scripts assume the dev ser
 - `prefers-reduced-motion` now reaches the 3D scene: `CameraRig` drops pointer parallax and snaps the camera, `Folder` snaps the cover/pages instead of damping.
 - The WebGL render loop pauses while the canvas is off-screen (200px margin) or the tab is hidden, via `PauseWhenHidden` in `SceneCanvas`.
 - Gallery lightbox traps `Tab` inside the dialog, restores focus to the opening frame on close, and locks body scroll. The terminal does the same and returns focus to its trigger.
+- When the folder opens on desktop, the faded cover card becomes `inert`; focus moves to the close button and returns to "Open File" when the folder closes.
 - Added a global "Skip to content" link, `id="main-content"` on every `<main>`, and warm focus-visible rings (stamp red on paper, sun on the desk).
 - Added `.github/workflows/build.yml`: `npm ci` + `npm run build` on pushes to `main` and pull requests.
 

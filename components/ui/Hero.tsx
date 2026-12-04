@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SceneLayer } from "@/components/scene/SceneLayer";
 import { site } from "@/content/site";
 import { sectionTabs } from "@/lib/sections";
@@ -8,6 +8,17 @@ import { sectionTabs } from "@/lib/sections";
 export function Hero() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [compact, setCompact] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 820px)");
+    const update = () => setCompact(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   // keep the 3D folder in sync with whichever section is crossing the viewport
   useEffect(() => {
@@ -64,9 +75,18 @@ export function Hero() {
 
   const toggle = useCallback((next: boolean) => {
     setOpen(next);
-    if (!window.matchMedia("(max-width: 820px)").matches) return;
+    const narrow = window.matchMedia("(max-width: 820px)").matches;
+
+    if (!narrow) {
+      // the cover card goes inert while the folder is open, so move focus with it
+      window.setTimeout(() => {
+        (next ? closeRef.current : toggleRef.current)?.focus();
+      }, 140);
+      return;
+    }
 
     window.setTimeout(() => {
+      if (!next) toggleRef.current?.focus();
       document
         .getElementById(next ? "desk" : "hero")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -95,7 +115,7 @@ export function Hero() {
       }
 
       if (event.key === "Escape") {
-        setOpen(false);
+        toggle(false);
         return;
       }
 
@@ -112,7 +132,7 @@ export function Hero() {
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, flip, jumpTo]);
+  }, [open, flip, jumpTo, toggle]);
 
   // keep the hash on the current page while reading
   useEffect(() => {
@@ -125,6 +145,8 @@ export function Hero() {
     <section id="hero" className="desk-scene relative min-h-svh overflow-hidden">
       {/* text layer */}
       <div
+        aria-hidden={open && !compact ? true : undefined}
+        inert={open && !compact ? true : undefined}
         className={`relative z-10 mx-auto flex max-w-6xl flex-col px-5 pt-10 transition-opacity duration-700 sm:px-8 md:min-h-svh md:justify-center md:py-16 ${
           open ? "md:pointer-events-none md:opacity-0" : ""
         }`}
@@ -189,6 +211,7 @@ export function Hero() {
             <div className="mt-7 flex items-end justify-between gap-4">
               <p className="font-hand text-xl text-ink/60">everything&apos;s in the folder</p>
               <button
+                ref={toggleRef}
                 type="button"
                 onClick={() => toggle(!open)}
                 className="stamp -rotate-6 px-3 py-1 font-mono text-[0.58rem] font-bold transition-opacity hover:opacity-100"
@@ -255,8 +278,9 @@ export function Hero() {
               Case File № 001 — open
             </span>
             <button
+              ref={closeRef}
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => toggle(false)}
               className="pointer-events-auto rounded-full border border-paper/25 px-4 py-2 font-mono text-[0.55rem] uppercase tracking-[0.22em] text-paper/80 transition-colors hover:border-sun hover:text-sun"
             >
               Close file ✕
