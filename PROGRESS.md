@@ -1,6 +1,6 @@
 # Case File — Progress & Handoff
 
-**Last updated:** 2026-12-04 ~02:10 UTC
+**Last updated:** 2026-12-04 ~17:20 UTC
 **Repository:** https://github.com/shendev27/ostine-chen
 **Local path:** `/home/chendev/ostine-chen`
 **Branch:** `main` (clean after the docs commit)
@@ -12,12 +12,15 @@ A warm, golden-hour 3D desk portfolio for **Ostine Chen**, Software Engineer int
 
 ## TL;DR for the next agent
 
-1. **Claim the temporary Vercel deployment** (expires ~03:02 UTC, 60 minutes after creation) or ignore it and deploy permanently:
-   - Live now: https://zippy-xenon-h5daen9.tmp.now
-   - Claim: https://vercel.com/claim-deployment?code=a12ad011-af9b-4197-871c-50cfacde434d
-   - It was deployed **before** the final polish commits, so redeploy after claiming.
-2. Run `npm run build`. It is green as of commit `aa6bfdc`.
-3. The site is functionally complete. Remaining work is deployment, visual QA, and replacing placeholder content. See **Next steps**.
+1. **Deploy permanently.** The earlier temporary deployment expired at 03:02 UTC, and the Vercel CLI on this machine is logged out. The owner needs to run:
+   ```bash
+   npx vercel login
+   npx vercel link       # project "ostine-chen"
+   npx vercel --prod
+   ```
+   Then set `NEXT_PUBLIC_SITE_URL` to the production URL and redeploy.
+2. Run `npm run build`. It is green as of commit `d822a67`.
+3. The site is functionally complete. Remaining work is deployment and replacing placeholder content. See **Next steps**.
 
 ---
 
@@ -48,6 +51,9 @@ Playwright + Chromium are installed under `/tmp/opencode`. Reusable scripts:
 - `/tmp/opencode/routes.mjs` — project, post, resume, gallery lightbox, mobile detail
 - `/tmp/opencode/termcheck.mjs` — terminal tab completion, history, pwd, navigation
 - `/tmp/opencode/check3.mjs` — global terminal on detail page, deep links, gallery keyboard, 404
+- `/tmp/opencode/a11y.mjs` — skip link, gallery/terminal focus trap + restore, reduced motion
+- `/tmp/opencode/mobile.mjs` — mobile open/close scroll and gallery focus
+- `/tmp/opencode/pause.mjs` — canvas pause/resume after scrolling away and back
 
 Screenshots are written to `/tmp/opencode/*.png`. The scripts assume the dev server is on port 3000.
 
@@ -109,9 +115,19 @@ Screenshots are written to `/tmp/opencode/*.png`. The scripts assume the dev ser
 - Deep links: `/#work` etc. opens the folder and scrolls; hash updates while reading.
 - Keyboard when folder is open: `esc`, `←`/`→`, `1`–`6`.
 
-### 6. Current commits
+### 6. Accessibility & performance polish
+
+- `prefers-reduced-motion` now reaches the 3D scene: `CameraRig` drops pointer parallax and snaps the camera, `Folder` snaps the cover/pages instead of damping.
+- The WebGL render loop pauses while the canvas is off-screen (200px margin) or the tab is hidden, via `PauseWhenHidden` in `SceneCanvas`.
+- Gallery lightbox traps `Tab` inside the dialog, restores focus to the opening frame on close, and locks body scroll. The terminal does the same and returns focus to its trigger.
+- Added a global "Skip to content" link, `id="main-content"` on every `<main>`, and warm focus-visible rings (stamp red on paper, sun on the desk).
+- Added `.github/workflows/build.yml`: `npm ci` + `npm run build` on pushes to `main` and pull requests.
+
+### 7. Current commits
 
 ```
+d822a67 feat(a11y): add reduced motion, focus management, skip link, and CI
+a081915 docs: add progress and deployment handoff
 aa6bfdc feat(polish): add OG card, refine mobile framing, and open the folder from deep links
 9e44c88 feat(content): add case studies, writing routes, gallery lightbox, and printable resume
 c592975 feat(terminal): add warm-sh overlay with virtual filesystem and tab completion
@@ -125,47 +141,41 @@ d832d32 feat(scene): add 3D desk, manila folder, and props
 
 ## Known issues / caveats
 
-- **Temporary deployment is unclaimed and predates the last commits.** Redeploy before sharing.
-- **Mobile open folder**: the 3D scene is only ~46svh tall, so page text is tiny; the semantic document below is the real mobile reading path. The camera was recently shifted right to show more tabs — verify visually. Tabs can still clip slightly at the right edge.
+- **No permanent deployment yet.** The previous temporary deployment expired; the CLI is logged out. See **Next steps**.
+- **Mobile open folder**: the 3D scene is only ~46svh tall, so page text is tiny; the semantic document below is the real mobile reading path. Tabs still clip slightly at the right edge — acceptable, but worth a final look on a real phone.
 - **Placeholder content**: email `ostine@example.com`, socials point to `#`, education is "University name", gallery has 3 empty frames, location intentionally skipped.
 - **Resume is print-to-PDF**, not a real `public/resume.pdf`.
-- **No postprocessing** (bloom/DOF/vignette post FX). Vignette and grain are CSS. `frameloop` is always on, so the canvas renders even when scrolled away — potential battery cost.
-- **Reduced motion is partial**: CSS grain/terminal animation respect it, but 3D parallax and damping do not yet.
+- **No postprocessing** (bloom/DOF/vignette post FX). Vignette and grain are CSS. The render loop now pauses off-screen and in hidden tabs.
 - The **OG image generation script was not saved**; regenerate manually with PIL if the design changes.
 - `NEXT_PUBLIC_SITE_URL` is unset; metadata/sitemap fall back to `https://ostine-chen.vercel.app`. Set it on Vercel after the real project/domain exists.
-- No unit tests, lint config, or CI. `npm run build` is the gate.
+- No unit tests or lint config; CI now runs `npm run build` on pushes and pull requests.
 - Date-only strings are formatted with `timeZone: "UTC"` in `lib/date.ts` to avoid off-by-one days.
 
 ---
 
 ## Next steps (prioritized)
 
-1. **Deploy permanently**
-   - Claim the current temp deployment, or:
-     ```bash
-     npx vercel login
-     npx vercel link       # create project "ostine-chen"
-     npx vercel --prod
-     ```
+1. **Deploy permanently** (blocked on the owner's Vercel login)
+   ```bash
+   npx vercel login
+   npx vercel link       # create project "ostine-chen"
+   npx vercel --prod
+   ```
    - Set `NEXT_PUBLIC_SITE_URL` to the production URL.
-   - Redeploy after claiming so the latest commit is live.
-2. **Visual QA pass**
-   - Verify `desk-open` after the paperclip/camera changes (paperclip was moved to the hinge).
-   - Mobile open/close scroll behavior: on mobile, opening scrolls `#desk` to start; closing scrolls `#hero` to start. Check the fixed "Close ✕" doesn't cover card content.
+   - Alternatively, import `shendev27/ostine-chen` in the Vercel dashboard.
+2. **Replace placeholders** in `content/site.ts` (email, socials, education, gallery, real project links/screenshots, resume PDF).
+3. **Final visual QA on a real phone**
+   - Confirm the fixed "Close ✕" doesn't cover card content and tabs clip acceptably.
    - Check the bottom hint line vs. the pencil in the closed desktop hero.
    - Check gallery lightbox arrows/close contrast.
-3. **Replace placeholders** in `content/site.ts` (email, socials, education, gallery, real project links/screenshots, resume PDF).
 4. **Optional polish**
    - Per-route OG images for case studies/posts.
    - Real `public/resume.pdf` and direct download.
-   - `prefers-reduced-motion` handling inside `CameraRig`/`Folder`.
-   - Pause the canvas when off-screen or switch to `frameloop="demand"` when idle.
    - Postprocessing (`@react-three/postprocessing`) for bloom/DOF if performance allows.
    - Contact endpoint (`app/api/contact/route.ts`) if a form is added.
 5. **A11y/SEO audit**
-   - Focus-visible styles on all interactive elements (some rely on browser defaults).
-   - Verify heading order, alt text, contrast on paper/ink and terminal.
-   - Consider a skip-to-content link and `prefers-reduced-motion` for 3D.
+   - Verify heading order, alt text, and contrast on paper/ink and terminal with a real screen reader.
+   - Re-check focus rings on any new interactive elements.
 
 ---
 
@@ -205,8 +215,10 @@ lib/
   sections.ts                section tabs (id/label/index/accent)
   textures.ts                procedural canvas textures
   pageTextures.ts            canvas-rendered page content
+  useReducedMotion.ts        matchMedia hook for reduced motion
   date.ts                    UTC-safe date formatting
 public/images/train-in-the-countryside.jpg
+.github/workflows/build.yml  CI: npm ci + npm run build
 SPEC.md                      original product spec
 ```
 
@@ -214,17 +226,14 @@ SPEC.md                      original product spec
 
 ## Deployment details
 
-The temp deploy was created with:
+The earlier temporary deploy (`zippy-xenon-h5daen9.tmp.now`) expired at **2026-12-04 03:02 UTC**. It predated the last several commits and is not worth claiming.
+
+The Vercel CLI on this machine reports **logged out**, so a permanent deploy needs the owner:
 
 ```bash
-npx vercel deploy --temporary --yes
+npx vercel login
+npx vercel link       # project "ostine-chen"
+npx vercel --prod
 ```
 
-Output:
-
-- URL: `https://zippy-xenon-h5daen9.tmp.now`
-- Deployment ID: `dpl_A6dv5a2YJgQzmhuUi5AD555QiagW`
-- Claim URL: `https://vercel.com/claim-deployment?code=a12ad011-af9b-4197-871c-50cfacde434d`
-- Expires: **2026-12-04 03:02 UTC** (60 minutes after creation)
-
-If it has expired, deploy again with the same command (as long as anonymous deployments are allowed) or log in. The repo is pushed to GitHub, so importing `shendev27/ostine-chen` in the Vercel dashboard is also a valid path.
+Anonymous temporary deploys still work as a preview (`npx vercel deploy --temporary --yes`), but they expire after 60 minutes. The repo is pushed to GitHub, so importing `shendev27/ostine-chen` in the Vercel dashboard is the durable path. Remember to set `NEXT_PUBLIC_SITE_URL` after the first production deploy.
