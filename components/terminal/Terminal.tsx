@@ -1,0 +1,319 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { complete, run, type OutputLine } from "./commands";
+
+type Entry = {
+  id: number;
+  cwd: string;
+  command: string;
+  lines: OutputLine[];
+};
+
+const INTRO: OutputLine[] = [
+  { kind: "accent", text: "CASE FILE OS 1.0 — warm-sh" },
+  { kind: "dim", text: "A second way into the same folder." },
+  { kind: "out", text: "Type `help` to get your bearings. `open work` jumps the file." },
+];
+
+const TONE: Record<OutputLine["kind"], string> = {
+  out: "text-paper/85",
+  error: "text-[#e6907e]",
+  dim: "text-paper/40",
+  accent: "text-sun",
+};
+
+const promptFor = (cwd: string) => (cwd ? `~/${cwd}` : "~");
+
+export function Terminal() {
+  const [open, setOpen] = useState(false);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [input, setInput] = useState("");
+  const [cwd, setCwd] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+  const [histPos, setHistPos] = useState<number | null>(null);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const nextId = useRef(0);
+
+  const focusInput = useCallback(() => {
+    window.setTimeout(() => inputRef.current?.focus(), 30);
+  }, []);
+
+  const openShell = useCallback(() => {
+    setOpen(true);
+    focusInput();
+  }, [focusInput]);
+
+  // open with ~ / backtick anywhere, close with escape
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        return;
+      }
+
+      if ((event.key === "`" || event.key === "~") && !open && !typing) {
+        event.preventDefault();
+        openShell();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, openShell]);
+
+  // keep the newest output in view
+  useEffect(() => {
+    if (!open) return;
+    const node = scrollRef.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [entries, open]);
+
+  const execute = useCallback(
+    (raw: string) => {
+      const command = raw.trim();
+      if (!command) return;
+
+      const result = run(command, { cwd, history });
+
+      if (result.clear) {
+        setEntries([]);
+        setHistory((current) => [...current, command]);
+        setInput("");
+        setHistPos(null);
+        return;
+      }
+
+      setEntries((current) => [
+        ...current,
+        {
+          id: nextId.current++,
+          cwd,
+          command,
+          lines: result.lines,
+        },
+      ]);
+      setHistory((current) => [...current, command]);
+      setCwd(result.cwd ?? cwd);
+      setInput("");
+      setHistPos(null);
+
+      if (result.navigate) {
+        window.dispatchEvent(
+          new CustomEvent<string>("casefile:open", { detail: result.navigate }),
+        );
+        window.setTimeout(() => setOpen(false), 320);
+      }
+
+      if (result.close) {
+        window.setTimeout(() => setOpen(false), 380);
+      }
+    },
+    [cwd, history],
+  );
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      execute(input);
+      return;
+    }
+
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const match = complete(input, cwd);
+      if (match) {
+        setInput(match);
+        setHistPos(null);
+      }
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!history.length) return;
+      const next = histPos === null ? history.length - 1 : Math.max(0, histPos - 1);
+      setHistPos(next);
+      setInput(history[next]);
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (histPos === null) return;
+      const next = histPos + 1;
+      if (next >= history.length) {
+        setHistPos(null);
+        setInput("");
+      } else {
+        setHistPos(next);
+        setInput(history[next]);
+      }
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={openShell}
+        className="group fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-paper/20 bg-[#1b120b]/85 px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.2em] text-paper/70 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)] backdrop-blur transition-colors hover:border-sun hover:text-sun"
+        aria-label="Open terminal"
+      >
+        <span aria-hidden className="text-sun">
+          ❯_
+        </span>
+        terminal
+        <kbd className="ml-1 hidden rounded border border-paper/20 px-1.5 py-0.5 text-[0.5rem] text-paper/40 sm:inline">
+          ~
+        </kbd>
+      </button>
+
+      {open ? (
+        <div
+          className="fixed inset-0 z-50 flex items-stretch justify-center bg-[#0a0603]/70 backdrop-blur-[3px] sm:items-center sm:p-6"
+          onClick={() => setOpen(false)}
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Portfolio terminal"
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key !== "Tab") return;
+              const nodes = event.currentTarget.querySelectorAll<HTMLElement>(
+                'button, input, [href], [tabindex]:not([tabindex="-1"])',
+              );
+              if (!nodes.length) return;
+              const first = nodes[0];
+              const last = nodes[nodes.length - 1];
+              if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+              } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+              }
+            }}
+            className="terminal-in relative flex h-full w-full flex-col overflow-hidden border border-paper/15 bg-[#140e09]/95 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:h-[min(38rem,86svh)] sm:max-w-3xl sm:rounded-md"
+          >
+            {/* title bar */}
+            <div className="flex items-center gap-3 border-b border-paper/10 bg-[#1d150e] px-4 py-2.5">
+              <span className="flex gap-1.5" aria-hidden>
+                <span className="h-2.5 w-2.5 rounded-full bg-[#b23a2e]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#c99a4b]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#7d8f5a]" />
+              </span>
+              <span className="flex-1 truncate text-center font-mono text-[0.58rem] uppercase tracking-[0.22em] text-paper/45">
+                ostine@desk — {promptFor(cwd)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded px-1 font-mono text-[0.6rem] text-paper/40 transition-colors hover:text-sun"
+                aria-label="Close terminal"
+              >
+                esc ✕
+              </button>
+            </div>
+
+            {/* output */}
+            <div
+              ref={scrollRef}
+              className="terminal-scroll flex-1 overflow-y-auto px-4 py-4 font-mono text-[0.72rem] leading-[1.7] sm:px-6 sm:text-[0.78rem]"
+            >
+              <div className="space-y-1">
+                {INTRO.map((line, i) => (
+                  <p key={i} className={`${TONE[line.kind]} whitespace-pre-wrap`}>
+                    {line.text}
+                  </p>
+                ))}
+              </div>
+
+              {entries.map((entry) => (
+                <div key={entry.id} className="mt-3">
+                  <p className="flex flex-wrap items-baseline gap-x-2 text-paper/45">
+                    <span className="text-sun/90">ostine@desk</span>
+                    <span className="text-stamp">{promptFor(entry.cwd)}</span>
+                    <span className="text-paper/30">$</span>
+                    <span className="text-paper/80">{entry.command}</span>
+                  </p>
+                  {entry.lines.length ? (
+                    <div className="mt-0.5 space-y-0.5">
+                      {entry.lines.map((line, i) => (
+                        <p
+                          key={i}
+                          className={`${TONE[line.kind]} whitespace-pre-wrap break-words`}
+                        >
+                          {line.text || "\u00a0"}
+                        </p>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+
+            {/* prompt */}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                execute(input);
+              }}
+              className="flex items-baseline gap-2 border-t border-paper/10 bg-[#191108] px-4 py-3 font-mono text-[0.78rem] sm:px-6"
+            >
+              <span className="text-sun/90">ostine@desk</span>
+              <span className="text-stamp">{promptFor(cwd)}</span>
+              <span className="text-paper/30">$</span>
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={onKeyDown}
+                className="min-w-0 flex-1 bg-transparent text-paper caret-sun outline-none placeholder:text-paper/25"
+                placeholder="try `help`"
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-label="Terminal command"
+              />
+            </form>
+
+            {/* quick commands */}
+            <div className="hidden gap-2 border-t border-paper/10 bg-[#140e09] px-6 pb-3 pt-2 sm:flex">
+              {["help", "ls", "open work", "whoami", "neofetch"].map((command) => (
+                <button
+                  key={command}
+                  type="button"
+                  onClick={() => {
+                    execute(command);
+                    focusInput();
+                  }}
+                  className="rounded-full border border-paper/10 px-2.5 py-1 font-mono text-[0.55rem] text-paper/40 transition-colors hover:border-sun/50 hover:text-sun"
+                >
+                  {command}
+                </button>
+              ))}
+            </div>
+
+            {/* scanlines */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.025)_0px,rgba(255,255,255,0.025)_1px,transparent_1px,transparent_3px)]"
+            />
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

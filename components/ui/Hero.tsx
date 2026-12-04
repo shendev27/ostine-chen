@@ -49,6 +49,16 @@ export function Hero() {
     }, 140);
   }, []);
 
+  // the terminal asks the folder to open a section
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (id) select(id);
+    };
+    window.addEventListener("casefile:open", onOpen);
+    return () => window.removeEventListener("casefile:open", onOpen);
+  }, [select]);
+
   const jumpTo = useCallback((id: string) => {
     const index = sectionTabs.findIndex((section) => section.id === id);
     if (index >= 0) setActive(index);

@@ -81,8 +81,29 @@ body {
   }
 }
 
-/* paper edge: a soft deckle + inner shadow */
-.paper-card {
+/* terminal window entrance */
+@keyframes terminal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.terminal-in {
+  animation: terminal-in 220ms var(--ease-paper) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-in {
+    animation: none;
+  }
+}
+
+/* paper edge: a soft deckle + inner shadow */.paper-card {
   background:
     radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
     linear-gradient(160deg, #f7eeda 0%, #f2e8d5 45%, #e6d5b3 100%);
