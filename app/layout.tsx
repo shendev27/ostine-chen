@@ -60,6 +60,9 @@ export default function RootLayout({
       className={`${fraunces.variable} ${newsreader.variable} ${jetbrains.variable} ${caveat.variable}`}
     >
       <body className="grain">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
         {children}
         <Terminal />
       </body>

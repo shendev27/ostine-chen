@@ -38,15 +38,34 @@ export function Terminal() {
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
+  const lastFocused = useRef<HTMLElement | null>(null);
 
   const focusInput = useCallback(() => {
     window.setTimeout(() => inputRef.current?.focus(), 30);
   }, []);
 
   const openShell = useCallback(() => {
+    lastFocused.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setOpen(true);
     focusInput();
   }, [focusInput]);
+
+  // hand focus back to whatever opened the shell, and stop the page scrolling behind it
+  useEffect(() => {
+    if (open) {
+      const previous = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = previous;
+      };
+    }
+
+    if (lastFocused.current) {
+      lastFocused.current.focus();
+      lastFocused.current = null;
+    }
+  }, [open]);
 
   // open with ~ / backtick anywhere, close with escape
   useEffect(() => {
@@ -180,6 +199,7 @@ export function Terminal() {
         onClick={openShell}
         className="group fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-paper/20 bg-[#1b120b]/85 px-4 py-2.5 font-mono text-[0.58rem] uppercase tracking-[0.2em] text-paper/70 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)] backdrop-blur transition-colors hover:border-sun hover:text-sun print:hidden"
         aria-label="Open terminal"
+        aria-haspopup="dialog"
       >
         <span aria-hidden className="text-sun">
           ❯_
@@ -203,9 +223,11 @@ export function Terminal() {
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => {
               if (event.key !== "Tab") return;
-              const nodes = event.currentTarget.querySelectorAll<HTMLElement>(
-                'button, input, [href], [tabindex]:not([tabindex="-1"])',
-              );
+              const nodes = Array.from(
+                event.currentTarget.querySelectorAll<HTMLElement>(
+                  'button, input, [href], [tabindex]:not([tabindex="-1"])',
+                ),
+              ).filter((node) => node.getClientRects().length > 0);
               if (!nodes.length) return;
               const first = nodes[0];
               const last = nodes[nodes.length - 1];

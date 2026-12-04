@@ -3,7 +3,7 @@ import { Hero } from "@/components/ui/Hero";
 
 export default function Home() {
   return (
-    <main className="desk-scene relative overflow-hidden">
+    <main id="main-content" tabIndex={-1} className="desk-scene relative overflow-hidden">
       <Hero />
       <DocumentView />
     </main>

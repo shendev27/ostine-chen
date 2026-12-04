@@ -24,7 +24,11 @@ export function DetailShell({
   children,
 }: DetailShellProps) {
   return (
-    <main className="desk-scene relative min-h-svh overflow-hidden px-4 py-8 sm:px-6 sm:py-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="desk-scene relative min-h-svh overflow-hidden px-4 py-8 sm:px-6 sm:py-12"
+    >
       <div className="mx-auto max-w-3xl">
         <header className="mb-6 flex items-center justify-between gap-4 font-mono text-[0.55rem] uppercase tracking-[0.24em]">
           <Link

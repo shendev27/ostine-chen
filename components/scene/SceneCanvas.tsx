@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import { CameraRig } from "./CameraRig";
 import { Desk } from "./Desk";
@@ -16,6 +16,37 @@ export type SceneCanvasProps = {
   onTab: (id: string) => void;
   onFlip: (direction: 1 | -1) => void;
 };
+
+/** Stop the render loop while the canvas is scrolled away or the tab is hidden. */
+function PauseWhenHidden() {
+  const gl = useThree((state) => state.gl);
+  const setFrameloop = useThree((state) => state.setFrameloop);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    let onScreen = true;
+
+    const sync = () => setFrameloop(onScreen && !document.hidden ? "always" : "never");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        sync();
+      },
+      { rootMargin: "200px" },
+    );
+    const onVisibility = () => sync();
+
+    observer.observe(canvas);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [gl, setFrameloop]);
+
+  return null;
+}
 
 export default function SceneCanvas({ open, active, onToggle, onTab, onFlip }: SceneCanvasProps) {
   const [compact, setCompact] = useState(false);
@@ -59,6 +90,7 @@ export default function SceneCanvas({ open, active, onToggle, onTab, onFlip }: S
       />
 
       <CameraRig open={open} />
+      <PauseWhenHidden />
     </Canvas>
   );
 }

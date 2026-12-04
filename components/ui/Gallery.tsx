@@ -7,8 +7,16 @@ import type { GalleryItem } from "@/content/site";
 export function Gallery({ items }: { items: readonly GalleryItem[] }) {
   const [active, setActive] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const lastFocused = useRef<HTMLElement | null>(null);
 
   const close = useCallback(() => setActive(null), []);
+
+  const openAt = useCallback((index: number) => {
+    lastFocused.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setActive(index);
+  }, []);
 
   const step = useCallback(
     (direction: 1 | -1) => {
@@ -20,13 +28,46 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
     [items.length],
   );
 
+  // return focus to the frame that opened the lightbox
+  useEffect(() => {
+    if (active !== null) return;
+    lastFocused.current?.focus();
+    lastFocused.current = null;
+  }, [active]);
+
   useEffect(() => {
     if (active === null) return;
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-      if (event.key === "ArrowRight") step(1);
-      if (event.key === "ArrowLeft") step(-1);
+      if (event.key === "Escape") {
+        close();
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        step(1);
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        step(-1);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const nodes = Array.from(
+        dialog.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])'),
+      ).filter((node) => node.getClientRects().length > 0);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     const previous = document.body.style.overflow;
@@ -49,7 +90,7 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
           <li key={`${entry.caption ?? "photo"}-${index}`}>
             <button
               type="button"
-              onClick={() => setActive(index)}
+              onClick={() => openAt(index)}
               className="group block w-full text-left focus-visible:outline-none"
               aria-label={`Open ${entry.caption ?? "photograph"}`}
             >
@@ -86,6 +127,7 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
 
       {item ? (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-[55] flex flex-col bg-[#0a0603]/92 px-4 py-5 backdrop-blur-sm sm:px-8"
           role="dialog"
           aria-modal="true"
@@ -101,6 +143,7 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
               ref={closeRef}
               type="button"
               onClick={close}
+              aria-label="Close gallery"
               className="rounded-full border border-paper/25 px-4 py-2 text-paper/75 transition-colors hover:border-sun hover:text-sun"
             >
               Close ✕

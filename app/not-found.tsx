@@ -2,7 +2,11 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="desk-scene relative grid min-h-svh place-items-center px-5 py-16">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="desk-scene relative grid min-h-svh place-items-center px-5 py-16"
+    >
       <div className="paper-card w-full max-w-lg rotate-[-0.3deg] rounded-[2px] px-8 py-10 text-ink sm:px-12">
         <p className="font-mono text-[0.58rem] uppercase tracking-[0.3em] text-stamp/80">
           404 · misfiled

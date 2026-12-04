@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { makeCoverLabelTexture, makePaperTexture, makeTabTexture } from "@/lib/textures";
 import { makePageTexture } from "@/lib/pageTextures";
 import { sectionTabs } from "@/lib/sections";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type FolderProps = {
   open: boolean;
@@ -21,6 +22,7 @@ export function Folder({ open, active, onToggle, onTab, onFlip }: FolderProps) {
   const cover = useRef<THREE.Group>(null);
   const pageRefs = useRef<Array<THREE.Mesh | null>>([]);
   const dragStart = useRef<number | null>(null);
+  const reduced = useReducedMotion();
 
   const manila = useMemo(() => makePaperTexture("#d9b382"), []);
   const label = useMemo(
@@ -41,7 +43,9 @@ export function Folder({ open, active, onToggle, onTab, onFlip }: FolderProps) {
 
   useFrame((_, delta) => {
     if (cover.current) {
-      cover.current.rotation.x = damp(cover.current.rotation.x, targetRotation, 4.2, delta);
+      cover.current.rotation.x = reduced
+        ? targetRotation
+        : damp(cover.current.rotation.x, targetRotation, 4.2, delta);
     }
 
     pageRefs.current.forEach((mesh, i) => {
@@ -52,6 +56,13 @@ export function Folder({ open, active, onToggle, onTab, onFlip }: FolderProps) {
       const targetY = isActive ? 0.079 : i < active ? 0.36 : 0.05 - i * 0.0008;
       const targetX = isActive ? 0 : i < active ? -0.3 : 0;
       const targetTilt = isActive ? 0 : i < active ? -0.16 : 0.04;
+
+      if (reduced) {
+        mesh.position.set(targetX, targetY, mesh.position.z);
+        mesh.rotation.z = targetTilt;
+        material.opacity = isActive ? 1 : 0;
+        return;
+      }
 
       mesh.position.y = damp(mesh.position.y, targetY, isActive ? 9 : 6, delta);
       mesh.position.x = damp(mesh.position.x, targetX, 6, delta);

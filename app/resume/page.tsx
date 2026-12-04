@@ -10,7 +10,11 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   return (
-    <main className="relative min-h-svh bg-[#241a12] px-4 py-8 sm:px-6 print:bg-white print:p-0">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="relative min-h-svh bg-[#241a12] px-4 py-8 sm:px-6 print:bg-white print:p-0"
+    >
       <div className="mx-auto max-w-3xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link

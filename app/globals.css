@@ -103,11 +103,54 @@ body {
   }
 }
 
+/* keyboard focus: warm ring on the desk, stamp red on paper */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-sun);
+  outline-offset: 3px;
+}
+
+.paper-card :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline-color: var(--color-stamp);
+}
+
+/* skip link, visible only once focused */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 70;
+  transform: translateY(-200%);
+  border-radius: 3px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.6rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+  transition: transform 160ms var(--ease-paper);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-color: var(--color-stamp);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
 @media print {
   body {
     background: #ffffff !important;
   }
   .grain::after {
+    display: none;
+  }
+  .skip-link {
     display: none;
   }
 }
