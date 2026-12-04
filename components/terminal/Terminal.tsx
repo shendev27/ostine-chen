@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { complete, run, type OutputLine } from "./commands";
+import { complete, run, FASTFETCH_INFO, FEDORA_ART, type OutputLine } from "./commands";
 
 type Entry = {
   id: number;
@@ -22,7 +22,42 @@ const TONE: Record<OutputLine["kind"], string> = {
   error: "text-[#e6907e]",
   dim: "text-paper/40",
   accent: "text-sun",
+  fetch: "text-paper/85",
 };
+
+/** Fedora logo and system info: side by side on desktop, stacked on narrow screens. */
+function Fastfetch() {
+  return (
+    <div className="flex flex-col gap-3 py-1 sm:flex-row sm:items-start sm:gap-6">
+      <pre className="shrink-0 whitespace-pre font-mono text-[0.5rem] leading-[1.35] text-paper/70 sm:text-[0.68rem]">
+        {FEDORA_ART.join("\n")}
+      </pre>
+      <div className="min-w-0 font-mono text-[0.62rem] leading-[1.55] text-paper/85 sm:text-[0.7rem]">
+        {FASTFETCH_INFO.map((line, i) => (
+          <p key={i} className="whitespace-pre-wrap break-words">
+            {line}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OutputLines({ lines }: { lines: OutputLine[] }) {
+  return (
+    <>
+      {lines.map((line, i) =>
+        line.kind === "fetch" ? (
+          <Fastfetch key={i} />
+        ) : (
+          <p key={i} className={`${TONE[line.kind]} whitespace-pre-wrap break-words`}>
+            {line.text || "\u00a0"}
+          </p>
+        ),
+      )}
+    </>
+  );
+}
 
 const promptFor = (cwd: string) => (cwd ? `~/${cwd}` : "~");
 
@@ -239,7 +274,7 @@ export function Terminal() {
                 first.focus();
               }
             }}
-            className="terminal-in relative flex h-full w-full flex-col overflow-hidden border border-paper/15 bg-[#140e09]/95 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:h-[min(38rem,86svh)] sm:max-w-3xl sm:rounded-md"
+            className="terminal-in relative flex h-full w-full flex-col overflow-hidden border border-paper/15 bg-[#140e09]/95 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:h-[min(38rem,86svh)] sm:max-w-4xl sm:rounded-md"
           >
             {/* title bar */}
             <div className="flex items-center gap-3 border-b border-paper/10 bg-[#1d150e] px-4 py-2.5">
@@ -284,14 +319,7 @@ export function Terminal() {
                   </p>
                   {entry.lines.length ? (
                     <div className="mt-0.5 space-y-0.5">
-                      {entry.lines.map((line, i) => (
-                        <p
-                          key={i}
-                          className={`${TONE[line.kind]} whitespace-pre-wrap break-words`}
-                        >
-                          {line.text || "\u00a0"}
-                        </p>
-                      ))}
+                      <OutputLines lines={entry.lines} />
                     </div>
                   ) : null}
                 </div>
@@ -326,7 +354,7 @@ export function Terminal() {
 
             {/* quick commands */}
             <div className="hidden gap-2 border-t border-paper/10 bg-[#140e09] px-6 pb-3 pt-2 sm:flex">
-              {["help", "ls", "open work", "whoami", "neofetch"].map((command) => (
+              {["help", "ls", "open work", "whoami", "fastfetch"].map((command) => (
                 <button
                   key={command}
                   type="button"

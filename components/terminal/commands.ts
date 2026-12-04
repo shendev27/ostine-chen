@@ -2,7 +2,7 @@ import { site } from "@/content/site";
 import { sectionTabs } from "@/lib/sections";
 
 export type OutputLine = {
-  kind: "out" | "error" | "dim" | "accent";
+  kind: "out" | "error" | "dim" | "accent" | "fetch";
   text: string;
 };
 
@@ -31,6 +31,7 @@ const out = (text: string): OutputLine => ({ kind: "out", text });
 const dim = (text: string): OutputLine => ({ kind: "dim", text });
 const accent = (text: string): OutputLine => ({ kind: "accent", text });
 const error = (text: string): OutputLine => ({ kind: "error", text });
+const fetchBlock = (): OutputLine => ({ kind: "fetch", text: "fastfetch" });
 
 function buildFs(): DirNode {
   const workChildren: Record<string, Node> = {};
@@ -73,7 +74,7 @@ function buildFs(): DirNode {
       "CASE FILE OS — a small portfolio in a folder.",
       "",
       "This shell is a second way into the same content.",
-      "Try: ls, cd work, cat about.md, open contact, neofetch.",
+      "Try: ls, cd work, cat about.md, open contact, fastfetch.",
       "Press ` or esc to leave.",
     ]),
     "about.md": file([
@@ -147,7 +148,7 @@ const COMMANDS = [
   "history",
   "resume",
   "contact",
-  "neofetch",
+  "fastfetch",
   "clear",
   "exit",
 ];
@@ -160,23 +161,52 @@ const TRAIN = [
   "      (o)     (o)",
 ];
 
-function neofetch(): string[] {
-  const info = [
-    `ostine@desk`,
-    `-----------`,
-    `OS:      Case File 1.0`,
-    `Host:    a warm desk, somewhere`,
-    `Shell:   warm-sh 0.1`,
-    `Role:    ${site.role}`,
-    `Focus:   AI & machine learning`,
-    `Uptime:  still figuring it out`,
-  ];
+export const FEDORA_ART = [
+  "             .',;::::;,'.",
+  "         .';:cccccccccccc:;,.",
+  "      .;cccccccccccccccccccccc;.",
+  "    .:cccccccccccccccccccccccccc:.",
+  "  .;ccccccccccccc;.:dddl:.;ccccccc;.",
+  " .:ccccccccccccc;OWMKOOXMWd;ccccccc:.",
+  ".:ccccccccccccc;KMMc;cc;xMMc;ccccccc:.",
+  ",cccccccccccccc;MMM.;cc;;WW:;cccccccc,",
+  ":cccccccccccccc;MMM.;cccccccccccccccc:",
+  ":ccccccc;oxOOOo;MMM000k.;cccccccccccc:",
+  "cccccc;0MMKxdd:;MMMkddc.;cccccccccccc;",
+  "ccccc;XMO';cccc;MMM.;cccccccccccccccc'",
+  "ccccc;MMo;ccccc;MMW.;ccccccccccccccc;",
+  "ccccc;0MNc.ccc.xMMd;ccccccccccccccc;",
+  "cccccc;dNMWXXXWM0:;cccccccccccccc:,",
+  "cccccccc;.:odl:.;cccccccccccccc:.",
+  "ccccccccccccccccccccccccccccc:'.",
+  ":ccccccccccccccccccccccc:;,..",
+  " ':cccccccccccccccc::;,.",
+];
 
-  const width = Math.max(...TRAIN.map((line) => line.length));
-  return TRAIN.map((line, i) => `${line.padEnd(width)}   ${info[i] ?? ""}`).concat(
-    info.slice(TRAIN.length).map((line) => `${" ".repeat(width)}   ${line}`),
-  );
-}
+export const FASTFETCH_INFO = [
+  "chendev@fedora",
+  "--------------",
+  "OS: Fedora Linux 43 (Workstation Edition) x86_64",
+  "Host: 21J6S0HT00 (ThinkPad P14s Gen 3)",
+  "Kernel: Linux 7.3.3-100.fc43.x86_64",
+  "Uptime: 2 days, 4 hours, 17 mins",
+  "Shell: bash 5.3.0",
+  'Display (DELL SP2309W): 2048x1152 in 23", 60 Hz [External]',
+  'Display (ASUSTek COMPUTER INC 27"): 1920x1080 in 27", 60 Hz [External]',
+  'Display (LEN403D): 1920x1200 @ 1.25x in 14", 60 Hz [Built-in] *',
+  "Desktop Environment: GNOME 49.10",
+  "Window Manager: Mutter (Wayland)",
+  "WM Theme: Adwaita",
+  "Theme: Adwaita [GTK2/3/4]",
+  "Icons: Adwaita [GTK2/3/4]",
+  "Font: Adwaita Sans (11pt) [GTK2/3/4]",
+  "Cursor: Adwaita (24px)",
+  "Terminal: ghostty 1.4.0-1.fc43",
+  "Terminal Font: JetBrainsMono Nerd Font (12pt)",
+  "Locale: en_US.UTF-8",
+];
+
+
 
 function completePath(cwd: string, prefix: string): string[] {
   const slash = prefix.lastIndexOf("/");
@@ -232,7 +262,7 @@ export function run(raw: string, state: ShellState): ShellResult {
           out("  history           command history"),
           out("  resume            open the printable resume"),
           out("  contact           show contact details"),
-          out("  neofetch          system info"),
+          out("  fastfetch         system info"),
           out("  clear             clear the screen"),
           out("  exit              close the shell"),
           dim("Some commands are not listed. Try things."),
@@ -346,8 +376,11 @@ export function run(raw: string, state: ShellState): ShellResult {
         ],
       };
 
+    case "fastfetch":
+      return { lines: [fetchBlock()] };
+
     case "neofetch":
-      return { lines: neofetch().map(out) };
+      return { lines: [dim("neofetch isn't installed here — try `fastfetch`.")] };
 
     case "clear":
       return { lines: [], clear: true };

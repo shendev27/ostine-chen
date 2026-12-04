@@ -160,7 +160,7 @@ Ostine Chen — Software Engineer · AI & ML
 | `theme [light\|dark]` | Toggle page mood (future) |
 | `resume` | Download resume PDF |
 | `contact` | Show contact card |
-| `neofetch` | ASCII train + system info (easter egg) |
+| `fastfetch` | Fedora ASCII logo + system info (easter egg) |
 | `sudo hire-me` | Easter egg |
 
 Features: tab completion, ↑/↓ history, blinking cursor, typewriter output, command not-found suggestions.
