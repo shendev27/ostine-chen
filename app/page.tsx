@@ -1,10 +1,10 @@
-import { Cover } from "@/components/ui/Cover";
 import { DocumentView } from "@/components/ui/DocumentView";
+import { Hero } from "@/components/ui/Hero";
 
 export default function Home() {
   return (
     <main className="desk-scene relative overflow-hidden">
-      <Cover />
+      <Hero />
       <DocumentView />
     </main>
   );

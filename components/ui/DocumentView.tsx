@@ -72,7 +72,12 @@ export function DocumentView() {
                 <article className="group relative rounded-sm border border-ink/10 bg-white/30 p-5 transition-colors duration-300 hover:border-stamp/35 hover:bg-white/55">
                   <div className="flex items-baseline justify-between gap-4 font-mono text-[0.58rem] uppercase tracking-[0.22em] text-ink/40">
                     <span>{String(i + 1).padStart(2, "0")}</span>
-                    <span>{project.year}</span>
+                    <span className="flex items-center gap-3">
+                      {project.featured ? (
+                        <span className="text-stamp/70">★ Featured</span>
+                      ) : null}
+                      <span>{project.year}</span>
+                    </span>
                   </div>
                   <h3 className="mt-2 font-display text-[1.55rem] leading-tight">{project.title}</h3>
                   <p className="mt-1.5 max-w-2xl font-serif leading-relaxed text-ink/70">
@@ -88,11 +93,6 @@ export function DocumentView() {
                       </li>
                     ))}
                   </ul>
-                  {project.featured ? (
-                    <span className="stamp absolute right-4 top-1/2 hidden -translate-y-1/2 -rotate-6 px-2 py-0.5 font-mono text-[0.5rem] font-bold sm:block">
-                      Featured
-                    </span>
-                  ) : null}
                 </article>
               </li>
             ))}
