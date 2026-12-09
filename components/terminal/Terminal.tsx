@@ -86,6 +86,12 @@ export function Terminal() {
     focusInput();
   }, [focusInput]);
 
+  // the tag nav and other chrome can request the shell by dispatching an event
+  useEffect(() => {
+    window.addEventListener("terminal:open", openShell);
+    return () => window.removeEventListener("terminal:open", openShell);
+  }, [openShell]);
+
   // hand focus back to whatever opened the shell, and stop the page scrolling behind it
   useEffect(() => {
     if (open) {

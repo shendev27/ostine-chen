@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Tag Nav
+   A clothing-label style navigation that hangs from the top of the viewport.
+   Extracted and reworked from the TAMUhack 2027 site (th27.tamuhack.org).
+
+   Structure is namespaced under .tag-nav so it will not collide with
+   existing styles. Only these three files are needed: html + css + js.
+   ========================================================================== */
+
+.tag-nav {
+  /* Theme — aligned with the site's paper + ink palette. */
+  --tag-nav-ink: #2b2118;
+  --tag-nav-paper: #f2e8d5;
+
+  /* Motion */
+  --tag-nav-duration: 0.24s;
+  --tag-nav-ease: cubic-bezier(0.8, 0, 0.2, 1);
+
+  /* The folded label keeps only its bottom strip visible. Because percentages
+     resolve against the tag's own height, this stays correct as links change.
+     Closed starts at NAVIGATION and shows the care icons + origin below it;
+     peek drops the label a little further. */
+  --tag-nav-closed-offset: calc(-100% + 6.5rem);
+  --tag-nav-peek-offset: calc(-100% + 7.5rem);
+
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  max-width: 96rem;
+  margin-inline: auto;
+  pointer-events: none;
+  font-family: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  letter-spacing: 0.01rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tag-nav,
+.tag-nav *,
+.tag-nav *::before,
+.tag-nav *::after {
+  box-sizing: border-box;
+}
+
+.tag-nav svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* The label itself ------------------------------------------------------- */
+
+.tag-nav__tag {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 1rem;
+  background: var(--tag-nav-paper);
+  color: var(--tag-nav-ink);
+  box-shadow: inset 0 -2px 3px rgb(127 95 95 / 0.5);
+  transform: translateY(var(--tag-nav-closed-offset));
+  transition: transform var(--tag-nav-duration) var(--tag-nav-ease);
+}
+
+.tag-nav__tag[data-open="true"] {
+  transform: translateY(0);
+}
+
+/* Hover-peek is driven by JS (pointerenter/pointerleave), mirroring the
+   original, so it also behaves correctly in browsers/emulators where the
+   CSS hover media query is unreliable. */
+.tag-nav__tag[data-open="false"][data-peek="true"] {
+  transform: translateY(var(--tag-nav-peek-offset));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag-nav__tag {
+    transition: none;
+  }
+}
+
+/* Dashed stitch line + scissors at the very top of the label ------------- */
+
+.tag-nav__stitch {
+  position: relative;
+  order: -1;
+}
+
+.tag-nav__scissors {
+  position: absolute;
+  top: -0.75rem;
+  left: 5px;
+}
+
+/* Links ------------------------------------------------------------------ */
+
+.tag-nav__links {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  margin-block: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-nav__link {
+  text-transform: uppercase;
+  text-decoration: underline;
+}
+
+.tag-nav__link a {
+  color: inherit;
+}
+
+.tag-nav__link button {
+  display: inline;
+  font: inherit;
+  color: inherit;
+  text-transform: uppercase;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Disabled / coming-soon entries keep the source's dimmed underline */
+.tag-nav__link[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Toggle ("NAVIGATION") -------------------------------------------------- */
+
+.tag-nav__heading {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.tag-nav__toggle {
+  /* The original leaves the native button box intact: 1px/6px padding and
+     the platform's ButtonFace background, with only the border removed. */
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 1px 6px;
+  background-color: ButtonFace;
+  cursor: default;
+}
+
+/* Care icons + origin text ----------------------------------------------- */
+
+.tag-nav__icons {
+  display: flex;
+  gap: 4px;
+  margin-block: 12px;
+}
+
+.tag-nav__origin {
+  font-size: 0.7rem;
+  margin: 0;
+}
+
+/* Desktop: pin the tag toward the top-right ------------------------------ */
+
+@media (min-width: 64rem) {
+  .tag-nav {
+    justify-content: flex-end;
+    padding-inline-end: 160px;
+  }
+}
+
+@media print {
+  .tag-nav {
+    display: none;
+  }
+}

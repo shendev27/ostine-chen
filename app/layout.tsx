@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Fraunces, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Terminal } from "@/components/terminal/Terminal";
+import { TagNav } from "@/components/ui/TagNav";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -67,6 +68,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
+        <TagNav />
         {children}
         <Terminal />
       </body>
