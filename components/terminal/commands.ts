@@ -186,7 +186,7 @@ export const FEDORA_ART = [
 export const FASTFETCH_INFO = [
   "chendev@fedora",
   "--------------",
-  "OS: Fedora Linux 43 (Workstation Edition) x86_64",
+  "OS: Fedora Linux 43 (Workstation) x86_64",
   "Host: 21J6S0HT00 (ThinkPad P14s Gen 3)",
   "Kernel: Linux 7.3.3-100.fc43.x86_64",
   "Shell: bash 5.3.0",
@@ -415,7 +415,7 @@ export function run(raw: string, state: ShellState): ShellResult {
       const suggestion = COMMANDS.find((name) => name.startsWith(command.slice(0, 2)));
       return {
         lines: [
-          error(`warm-sh: command not found: ${command}`),
+          error(`bash: command not found: ${command}`),
           suggestion ? dim(`did you mean \`${suggestion}\`? try \`help\``) : dim("try `help`."),
         ],
       };

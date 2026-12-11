@@ -12,7 +12,7 @@ type Entry = {
 };
 
 const INTRO: OutputLine[] = [
-  { kind: "accent", text: "CASE FILE OS 1.0 — warm-sh" },
+  { kind: "accent", text: "Fedora Linux 43 (Workstation)" },
   { kind: "dim", text: "A second way into the same folder." },
   { kind: "out", text: "Type `help` to get your bearings. `open work` jumps the file." },
 ];
