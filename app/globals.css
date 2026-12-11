@@ -120,6 +120,11 @@ body {
   outline-color: var(--color-stamp);
 }
 
+/* the terminal field is focused for as long as the shell is open; the caret is enough */
+.terminal-input:focus-visible {
+  outline: none;
+}
+
 /* skip link, visible only once focused */
 .skip-link {
   position: fixed;

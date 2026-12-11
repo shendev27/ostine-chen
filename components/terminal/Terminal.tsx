@@ -348,7 +348,7 @@ export function Terminal() {
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 onKeyDown={onKeyDown}
-                className="min-w-0 flex-1 bg-transparent text-paper caret-sun outline-none placeholder:text-paper/25"
+                className="terminal-input min-w-0 flex-1 bg-transparent text-paper caret-sun outline-none placeholder:text-paper/25"
                 placeholder="try `help`"
                 autoComplete="off"
                 autoCapitalize="off"
