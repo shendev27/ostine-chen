@@ -154,14 +154,13 @@ export function Hero() {
         <article className="w-full max-w-[27rem] rotate-[-0.4deg]">
           {/* manila tab */}
           <div className="folder-tab absolute -mt-[1.85rem] ml-8 rounded-t-md px-5 py-1.5 font-mono text-[0.6rem] uppercase tracking-[0.3em] text-ink/80">
-            Case File № 001
+            Classified
           </div>
 
           {/* the paper sheet */}
           <div className="paper-card relative rounded-[2px] px-7 pb-9 pt-12 text-ink sm:px-9">
             <div className="flex items-center justify-between font-mono text-[0.56rem] uppercase tracking-[0.28em] text-ink-soft">
               <span>Portfolio · 2026</span>
-              <span>Confidential?</span>
             </div>
 
             <h1 className="mt-7 font-display text-[clamp(2.5rem,7vw,4.4rem)] font-semibold leading-[0.92] tracking-[-0.02em]">
