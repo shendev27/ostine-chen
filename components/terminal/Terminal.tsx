@@ -68,6 +68,7 @@ export function Terminal() {
   const [cwd, setCwd] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [histPos, setHistPos] = useState<number | null>(null);
+  const [maximized, setMaximized] = useState(false);
 
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,6 +79,22 @@ export function Terminal() {
   const focusInput = useCallback(() => {
     window.setTimeout(() => inputRef.current?.focus(), 30);
   }, []);
+
+  // yellow: minimize to the launcher pill, keeping the session intact
+  const minimizeShell = useCallback(() => {
+    setMaximized(false);
+    setOpen(false);
+  }, []);
+
+  // red: close the window and drop the session, like quitting a terminal
+  const closeShell = useCallback(() => {
+    setEntries([]);
+    setHistory([]);
+    setCwd("");
+    setInput("");
+    setHistPos(null);
+    minimizeShell();
+  }, [minimizeShell]);
 
   const openShell = useCallback(() => {
     lastFocused.current =
@@ -118,7 +135,7 @@ export function Terminal() {
         target?.isContentEditable;
 
       if (event.key === "Escape" && open) {
-        setOpen(false);
+        minimizeShell();
         return;
       }
 
@@ -130,7 +147,7 @@ export function Terminal() {
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, openShell]);
+  }, [open, openShell, minimizeShell]);
 
   // keep the newest output in view
   useEffect(() => {
@@ -175,22 +192,22 @@ export function Terminal() {
         } else {
           router.push(`/#${target}`);
         }
-        window.setTimeout(() => setOpen(false), 320);
+        window.setTimeout(() => minimizeShell(), 320);
       }
 
       if (result.href) {
         const target = result.href;
         window.setTimeout(() => {
-          setOpen(false);
+          minimizeShell();
           router.push(target);
         }, 300);
       }
 
       if (result.close) {
-        window.setTimeout(() => setOpen(false), 380);
+        window.setTimeout(() => minimizeShell(), 380);
       }
     },
-    [cwd, history, router],
+    [cwd, history, router, minimizeShell],
   );
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -254,7 +271,7 @@ export function Terminal() {
       {open ? (
         <div
           className="fixed inset-0 z-50 flex items-stretch justify-center bg-[#0a0603]/70 backdrop-blur-[3px] print:hidden sm:items-center sm:p-6"
-          onClick={() => setOpen(false)}
+          onClick={minimizeShell}
           role="presentation"
         >
           <div
@@ -280,26 +297,58 @@ export function Terminal() {
                 first.focus();
               }
             }}
-            className="terminal-in relative flex h-full w-full flex-col overflow-hidden border border-paper/15 bg-[#140e09]/95 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:h-[min(38rem,86svh)] sm:max-w-4xl sm:rounded-md"
+            className={`terminal-in relative flex h-full w-full flex-col overflow-hidden border border-paper/15 bg-[#140e09]/95 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:rounded-md ${
+              maximized ? "sm:h-full sm:max-w-none sm:rounded-none" : "sm:h-[min(38rem,86svh)] sm:max-w-4xl"
+            }`}
           >
             {/* title bar */}
-            <div className="flex items-center gap-3 border-b border-paper/10 bg-[#1d150e] px-4 py-2.5">
-              <span className="flex gap-1.5" aria-hidden>
-                <span className="h-2.5 w-2.5 rounded-full bg-[#b23a2e]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#c99a4b]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#7d8f5a]" />
+            <div className="group/title flex items-center gap-3 border-b border-paper/10 bg-[#1d150e] px-4 py-2.5">
+              <span className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={closeShell}
+                  aria-label="Close terminal"
+                  className="grid h-3 w-3 place-items-center rounded-full bg-[#b23a2e] leading-none text-[#2b130e] transition-colors hover:bg-[#d24a3a]"
+                >
+                  <span
+                    aria-hidden
+                    className="text-[0.5rem] opacity-0 transition-opacity group-hover/title:opacity-100"
+                  >
+                    ✕
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={minimizeShell}
+                  aria-label="Minimize terminal"
+                  className="grid h-3 w-3 place-items-center rounded-full bg-[#c99a4b] leading-none text-[#2b1d0a] transition-colors hover:bg-[#e0b45c]"
+                >
+                  <span
+                    aria-hidden
+                    className="text-[0.55rem] opacity-0 transition-opacity group-hover/title:opacity-100"
+                  >
+                    −
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMaximized((current) => !current)}
+                  aria-label={maximized ? "Restore terminal" : "Maximize terminal"}
+                  aria-pressed={maximized}
+                  className="grid h-3 w-3 place-items-center rounded-full bg-[#7d8f5a] leading-none text-[#151c0c] transition-colors hover:bg-[#94a86c]"
+                >
+                  <span
+                    aria-hidden
+                    className="text-[0.5rem] opacity-0 transition-opacity group-hover/title:opacity-100"
+                  >
+                    {maximized ? "−" : "+"}
+                  </span>
+                </button>
               </span>
               <span className="flex-1 truncate text-center font-mono text-[0.58rem] uppercase tracking-[0.22em] text-paper/45">
                 chendev@fedora — {promptFor(cwd)}
               </span>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded px-1 font-mono text-[0.6rem] text-paper/40 transition-colors hover:text-sun"
-                aria-label="Close terminal"
-              >
-                esc ✕
-              </button>
+              <span aria-hidden className="w-[3.25rem]" />
             </div>
 
             {/* output */}
