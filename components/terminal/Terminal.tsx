@@ -310,12 +310,17 @@ export function Terminal() {
                   aria-label="Close terminal"
                   className="grid h-3 w-3 place-items-center rounded-full bg-[#b23a2e] leading-none text-[#2b130e] transition-colors hover:bg-[#d24a3a]"
                 >
-                  <span
+                  <svg
                     aria-hidden
-                    className="text-[0.5rem] opacity-0 transition-opacity group-hover/title:opacity-100"
+                    viewBox="0 0 8 8"
+                    className="h-[6px] w-[6px] opacity-0 transition-opacity group-hover/title:opacity-100"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
                   >
-                    ✕
-                  </span>
+                    <path d="M2.3 2.3 5.7 5.7M5.7 2.3 2.3 5.7" />
+                  </svg>
                 </button>
                 <button
                   type="button"
@@ -323,12 +328,17 @@ export function Terminal() {
                   aria-label="Minimize terminal"
                   className="grid h-3 w-3 place-items-center rounded-full bg-[#c99a4b] leading-none text-[#2b1d0a] transition-colors hover:bg-[#e0b45c]"
                 >
-                  <span
+                  <svg
                     aria-hidden
-                    className="text-[0.55rem] opacity-0 transition-opacity group-hover/title:opacity-100"
+                    viewBox="0 0 8 8"
+                    className="h-[6px] w-[6px] opacity-0 transition-opacity group-hover/title:opacity-100"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
                   >
-                    −
-                  </span>
+                    <path d="M2.3 4h3.4" />
+                  </svg>
                 </button>
                 <button
                   type="button"
@@ -337,12 +347,28 @@ export function Terminal() {
                   aria-pressed={maximized}
                   className="grid h-3 w-3 place-items-center rounded-full bg-[#7d8f5a] leading-none text-[#151c0c] transition-colors hover:bg-[#94a86c]"
                 >
-                  <span
+                  <svg
                     aria-hidden
-                    className="text-[0.5rem] opacity-0 transition-opacity group-hover/title:opacity-100"
+                    viewBox="0 0 8 8"
+                    className="h-[6px] w-[6px] opacity-0 transition-opacity group-hover/title:opacity-100"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
-                    {maximized ? "−" : "+"}
-                  </span>
+                    {maximized ? (
+                      <>
+                        <path d="M2.1 2.1 3.9 3.9M2.1 3.9V2.1h1.8" />
+                        <path d="M5.9 5.9 4.1 4.1M5.9 4.1v1.8H4.1" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="M4.6 3.4 5.9 2.1M4.6 2.1h1.3v1.3" />
+                        <path d="M3.4 4.6 2.1 5.9M3.4 5.9H2.1V4.6" />
+                      </>
+                    )}
+                  </svg>
                 </button>
               </span>
               <span className="flex-1 truncate text-center font-mono text-[0.58rem] uppercase tracking-[0.22em] text-paper/45">
