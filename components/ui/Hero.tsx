@@ -275,7 +275,8 @@ export function Hero() {
         <div className="pointer-events-none absolute inset-0 z-20 hidden md:block">
           <div className="absolute inset-x-0 top-0 flex items-center justify-between px-8 py-6">
             <span className="font-mono text-[0.58rem] uppercase tracking-[0.3em] text-paper/60 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)]">
-              Case File № 001 — open
+              Ostine Chen — Software Engineer
+              <span className="text-paper/35"> · Portfolio 2026</span>
             </span>
             <button
               ref={closeRef}
