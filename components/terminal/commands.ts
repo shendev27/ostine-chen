@@ -63,9 +63,17 @@ function buildFs(): DirNode {
       ? item.src.split("/").pop() ?? `photo-${i}.jpg`
       : `photo-${String(i + 1).padStart(2, "0")}.jpg`;
     galleryChildren[name] = file([
-      `caption: ${item.caption ?? "untitled"}`,
-      `alt:     ${item.alt}`,
-      `meta:    ${item.meta ?? "—"}`,
+      `title:      ${item.caption ?? "untitled"}`,
+      `alt:        ${item.alt}`,
+      `meta:       ${item.meta ?? "—"}`,
+      ...(item.artist ? [`artist:     ${item.artist}`] : []),
+      ...(item.date ? [`date:       ${item.date}`] : []),
+      ...(item.medium ? [`medium:     ${item.medium}`] : []),
+      ...(item.dimensions ? [`dimensions: ${item.dimensions}`] : []),
+      ...(item.collection ? [`collection: ${item.collection}`] : []),
+      ...(item.description?.length ? ["", ...item.description] : []),
+      ...(item.provenance ? ["", `provenance: ${item.provenance}`] : []),
+      ...(item.credit ? [`credit:     ${item.credit}`] : []),
     ]);
   });
 

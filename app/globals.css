@@ -110,14 +110,10 @@ body {
   }
 }
 
-/* keyboard focus: warm ring on the desk, stamp red on paper */
+/* no focus outlines on interactive elements */
+:where(a, button, input, textarea, select, [tabindex]):focus,
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-sun);
-  outline-offset: 3px;
-}
-
-.paper-card :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline-color: var(--color-stamp);
+  outline: none;
 }
 
 /* the terminal field is focused for as long as the shell is open; the caret is enough */

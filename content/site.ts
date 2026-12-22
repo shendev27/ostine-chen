@@ -46,8 +46,17 @@ export type GalleryItem = {
   src?: string;
   alt: string;
   caption?: string;
-  /** Camera/location metadata shown under the photo. */
+  /** Short credit line shown under the thumbnail. */
   meta?: string;
+  /** Artwork details, shown in the lightbox when present. */
+  artist?: string;
+  date?: string;
+  medium?: string;
+  dimensions?: string;
+  collection?: string;
+  credit?: string;
+  description?: string[];
+  provenance?: string;
 };
 
 export const site = {
@@ -240,9 +249,21 @@ export const site = {
   gallery: [
     {
       src: "/images/train-in-the-countryside.jpg",
-      alt: "A train crossing open countryside in warm late-afternoon light",
-      caption: "Train in the countryside",
-      meta: "35mm · expired film",
+      alt: "Claude Monet's Train dans la campagne: a steam train crosses a green valley, its engine hidden behind trees with only a plume of smoke rising above them.",
+      caption: "Train dans la campagne",
+      meta: "Monet · c. 1870",
+      artist: "Claude Monet (1840–1926)",
+      date: "vers 1870",
+      medium: "Oil on canvas",
+      dimensions: "50 × 65.3 cm (framed 68 × 84.2 cm)",
+      collection: "Musée d'Orsay, Paris · MNR 218",
+      credit: "© Musée d'Orsay, Dist. RMN-Grand Palais / Hervé Lewandowski",
+      description: [
+        "Painted four years before the first Impressionist exhibition, this small canvas shows only the train's carriages. The engine is hidden behind a screen of trees and betrayed only by a plume of smoke.",
+        "Broad areas of a restricted, vividly contrasted palette take the place of the scattered brushstrokes of later Impressionism, giving the scene a tonal balance close to early photography.",
+      ],
+      provenance:
+        "Recovered in Germany after the Second World War and entrusted to the garde des musées nationaux in 1950; assigned to the Musée d'Orsay in 1986.",
     },
     { alt: "Placeholder photograph one", caption: "Untitled", meta: "PLACEHOLDER" }, // PLACEHOLDER
     { alt: "Placeholder photograph two", caption: "Untitled", meta: "PLACEHOLDER" }, // PLACEHOLDER

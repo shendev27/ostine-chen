@@ -82,6 +82,16 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
   }, [active, close, step]);
 
   const item = active === null ? null : items[active];
+  const details =
+    item &&
+    (item.artist ||
+      item.date ||
+      item.medium ||
+      item.dimensions ||
+      item.collection ||
+      item.description?.length ||
+      item.provenance ||
+      item.credit);
 
   return (
     <>
@@ -95,7 +105,7 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
               aria-label={`Open ${entry.caption ?? "photograph"}`}
             >
               <figure>
-                <div className="relative aspect-[4/3] overflow-hidden bg-paper-deep/70 shadow-[0_10px_24px_-12px_rgba(10,6,3,0.6)] transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-stamp group-hover:shadow-[0_18px_34px_-14px_rgba(10,6,3,0.7)]">
+                <div className="relative aspect-[4/3] overflow-hidden bg-paper-deep/70 shadow-[0_10px_24px_-12px_rgba(10,6,3,0.6)] transition-shadow group-hover:shadow-[0_18px_34px_-14px_rgba(10,6,3,0.7)]">
                   {entry.src ? (
                     <Image
                       src={entry.src}
@@ -151,7 +161,7 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
           </div>
 
           <div
-            className="flex flex-1 items-center justify-center py-4"
+            className="flex min-h-0 flex-1 items-center justify-center gap-2 py-4 sm:gap-4"
             onClick={(event) => event.stopPropagation()}
           >
             <button
@@ -163,33 +173,90 @@ export function Gallery({ items }: { items: readonly GalleryItem[] }) {
               ←
             </button>
 
-            <figure className="flex min-w-0 flex-1 flex-col items-center">
-              {item.src ? (
-                <div className="relative h-[62svh] w-full max-w-5xl sm:h-[70svh]">
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    sizes="(max-width: 1024px) 92vw, 1024px"
-                    className="object-contain"
-                    priority
-                  />
-                </div>
-              ) : (
-                <div className="grid h-[50svh] w-full max-w-md place-items-center border border-dashed border-paper/20 bg-paper/5">
-                  <p className="max-w-[16rem] text-center font-hand text-2xl text-paper/45">
-                    this photograph hasn&apos;t been taken yet.
-                  </p>
-                </div>
-              )}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto lg:flex-row lg:justify-center lg:gap-8">
+              <figure className="flex w-full min-w-0 max-w-5xl flex-col items-center lg:flex-1">
+                {item.src ? (
+                  <div className="relative h-[42svh] w-full sm:h-[58svh] lg:h-[68svh]">
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      fill
+                      sizes="(max-width: 1024px) 92vw, 1024px"
+                      className="object-contain"
+                      priority
+                    />
+                  </div>
+                ) : (
+                  <div className="grid h-[42svh] w-full max-w-md place-items-center border border-dashed border-paper/20 bg-paper/5 sm:h-[50svh]">
+                    <p className="max-w-[16rem] text-center font-hand text-2xl text-paper/45">
+                      this photograph hasn&apos;t been taken yet.
+                    </p>
+                  </div>
+                )}
 
-              <figcaption className="mt-3 flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-center">
-                <span className="font-serif text-lg italic text-paper/80">{item.caption}</span>
-                <span className="font-mono text-[0.5rem] uppercase tracking-[0.18em] text-paper/40">
-                  {item.meta}
-                </span>
-              </figcaption>
-            </figure>
+                <figcaption className="mt-3 flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-center">
+                  <span className="font-serif text-lg italic text-paper/80">{item.caption}</span>
+                  <span className="font-mono text-[0.5rem] uppercase tracking-[0.18em] text-paper/40">
+                    {item.meta}
+                  </span>
+                </figcaption>
+              </figure>
+
+              {details ? (
+                <aside className="w-full max-w-md shrink-0 border border-paper/15 bg-paper/[0.04] p-4 text-left sm:p-5 lg:max-h-[68svh] lg:w-72 lg:overflow-y-auto xl:w-80">
+                  <p className="font-mono text-[0.5rem] uppercase tracking-[0.24em] text-sun/70">
+                    From the collection
+                  </p>
+                  {item.artist ? (
+                    <h3 className="mt-2 font-serif text-xl italic text-paper/90">{item.artist}</h3>
+                  ) : null}
+                  <dl className="mt-3 space-y-2 font-mono text-[0.58rem] leading-relaxed text-paper/55">
+                    {item.date ? (
+                      <div>
+                        <dt className="text-[0.48rem] uppercase tracking-[0.2em] text-paper/35">Date</dt>
+                        <dd className="text-paper/75">{item.date}</dd>
+                      </div>
+                    ) : null}
+                    {item.medium ? (
+                      <div>
+                        <dt className="text-[0.48rem] uppercase tracking-[0.2em] text-paper/35">
+                          Medium
+                        </dt>
+                        <dd className="text-paper/75">
+                          {item.medium}
+                          {item.dimensions ? ` · ${item.dimensions}` : null}
+                        </dd>
+                      </div>
+                    ) : null}
+                    {item.collection ? (
+                      <div>
+                        <dt className="text-[0.48rem] uppercase tracking-[0.2em] text-paper/35">
+                          Collection
+                        </dt>
+                        <dd className="text-paper/75">{item.collection}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                  {item.description?.length ? (
+                    <div className="mt-4 space-y-2 font-serif text-[0.82rem] leading-relaxed text-paper/65">
+                      {item.description.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                    </div>
+                  ) : null}
+                  {item.provenance ? (
+                    <p className="mt-4 border-t border-paper/10 pt-3 font-serif text-[0.76rem] leading-relaxed text-paper/45">
+                      {item.provenance}
+                    </p>
+                  ) : null}
+                  {item.credit ? (
+                    <p className="mt-3 font-mono text-[0.46rem] leading-relaxed uppercase tracking-[0.12em] text-paper/30">
+                      {item.credit}
+                    </p>
+                  ) : null}
+                </aside>
+              ) : null}
+            </div>
 
             <button
               type="button"

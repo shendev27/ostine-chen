@@ -265,7 +265,7 @@ function resume(ctx: Ctx) {
 
 function gallery(ctx: Ctx) {
   const frames = [
-    { label: "train in the countryside", tint: "#b08a5a" },
+    { label: "Monet — train dans la campagne", tint: "#9a9663" },
     { label: "untitled", tint: "#8f9a84" },
     { label: "untitled", tint: "#a88b7d" },
     { label: "untitled", tint: "#8d93a3" },

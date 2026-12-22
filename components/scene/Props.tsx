@@ -21,7 +21,7 @@ export function Props({ reduced = false }: { reduced?: boolean }) {
         <meshStandardMaterial map={paper} roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* the train photo, as a postcard */}
+      {/* Monet's train painting, as a postcard */}
       <group position={[2.2, 0.015, -1.05]} rotation={[0, -0.52, 0]}>
         <mesh castShadow receiveShadow>
           <boxGeometry args={[1.02, 0.016, 0.74]} />
