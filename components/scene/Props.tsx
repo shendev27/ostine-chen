@@ -33,19 +33,54 @@ export function Props({ reduced = false }: { reduced?: boolean }) {
         </mesh>
       </group>
 
-      {/* pencil */}
-      <group position={[-0.45, 0.035, 1.55]} rotation={[0, 0.18, Math.PI / 2]}>
-        <mesh castShadow>
-          <cylinderGeometry args={[0.022, 0.022, 1.02, 20]} />
-          <meshStandardMaterial color="#c9a227" roughness={0.5} metalness={0.15} />
+      {/* fountain pen */}
+      <group position={[-0.45, 0.05, 1.55]} rotation={[0, 0.18, Math.PI / 2]}>
+        {/* gold nib */}
+        <mesh position={[0, 0.535, 0]} castShadow>
+          <coneGeometry args={[0.028, 0.13, 20]} />
+          <meshStandardMaterial color="#d8b45a" roughness={0.28} metalness={0.9} />
         </mesh>
-        <mesh position={[0, 0.55, 0]} rotation={[0, 0, 0]}>
-          <coneGeometry args={[0.022, 0.09, 20]} />
-          <meshStandardMaterial color="#e6cbb0" roughness={0.8} />
+
+        {/* grip section */}
+        <mesh position={[0, 0.43, 0]} castShadow>
+          <cylinderGeometry args={[0.03, 0.036, 0.12, 20]} />
+          <meshStandardMaterial color="#1f1511" roughness={0.35} metalness={0.1} />
         </mesh>
-        <mesh position={[0, -0.53, 0]}>
-          <cylinderGeometry args={[0.023, 0.023, 0.05, 16]} />
-          <meshStandardMaterial color="#c98a86" roughness={0.9} />
+
+        {/* gold band at the section joint */}
+        <mesh position={[0, 0.36, 0]} castShadow>
+          <cylinderGeometry args={[0.039, 0.039, 0.022, 20]} />
+          <meshStandardMaterial color="#d8b45a" roughness={0.26} metalness={0.9} />
+        </mesh>
+
+        {/* lacquered barrel */}
+        <mesh position={[0, 0.02, 0]} castShadow>
+          <cylinderGeometry args={[0.038, 0.043, 0.66, 24]} />
+          <meshStandardMaterial color="#1e3a5f" roughness={0.22} metalness={0.15} />
+        </mesh>
+
+        {/* posted cap */}
+        <mesh position={[0, -0.31, 0]} castShadow>
+          <cylinderGeometry args={[0.05, 0.05, 0.02, 24]} />
+          <meshStandardMaterial color="#d8b45a" roughness={0.26} metalness={0.9} />
+        </mesh>
+        <mesh position={[0, -0.45, 0]} castShadow>
+          <cylinderGeometry args={[0.048, 0.044, 0.27, 24]} />
+          <meshStandardMaterial color="#1e3a5f" roughness={0.22} metalness={0.15} />
+        </mesh>
+        <mesh position={[0, -0.59, 0]} scale={[1, 0.5, 1]} castShadow>
+          <sphereGeometry args={[0.044, 20, 12]} />
+          <meshStandardMaterial color="#1e3a5f" roughness={0.22} metalness={0.15} />
+        </mesh>
+
+        {/* gold clip */}
+        <mesh position={[0.052, -0.45, 0]} castShadow>
+          <boxGeometry args={[0.012, 0.25, 0.02]} />
+          <meshStandardMaterial color="#d8b45a" roughness={0.26} metalness={0.9} />
+        </mesh>
+        <mesh position={[0.052, -0.32, 0]} castShadow>
+          <sphereGeometry args={[0.014, 12, 10]} />
+          <meshStandardMaterial color="#d8b45a" roughness={0.26} metalness={0.9} />
         </mesh>
       </group>
 
