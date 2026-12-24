@@ -158,30 +158,44 @@ export function makeCoverLabelTexture(name: string, subtitle: string) {
   ctx.strokeStyle = "rgba(178,58,46,0.55)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(40, 70);
-  ctx.lineTo(width - 40, 70);
+  ctx.moveTo(44, 66);
+  ctx.lineTo(width - 40, 66);
   ctx.stroke();
 
+  // name and subtitle share the inner width; shrink to fit instead of clipping
+  const textX = 44;
+  const maxTextWidth = width - textX - 40;
+
+  const fitFont = (text: string, weight: string, family: string, maxSize: number, minSize: number) => {
+    let size = maxSize;
+    ctx.font = `${weight} ${size}px ${family}`;
+    while (size > minSize && ctx.measureText(text).width > maxTextWidth) {
+      size -= 2;
+      ctx.font = `${weight} ${size}px ${family}`;
+    }
+    return size;
+  };
+
   ctx.fillStyle = "#2b2118";
-  ctx.font = '700 78px Georgia, "DejaVu Serif", serif';
+  fitFont(name, "700", 'Georgia, "DejaVu Serif", serif', 76, 34);
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(name, 40, 158);
+  ctx.fillText(name, textX, 146);
 
   ctx.fillStyle = "rgba(43,33,24,0.6)";
-  ctx.font = '26px "Courier New", monospace';
-  ctx.fillText(subtitle, 42, 206);
+  fitFont(subtitle, "400", '"Courier New", monospace', 24, 13);
+  ctx.fillText(subtitle, textX + 2, 190);
 
-  // faux stamp
+  // faux stamp, tucked into the lower right with room to breathe
   ctx.save();
-  ctx.translate(width - 120, height - 92);
+  ctx.translate(width - 116, height - 66);
   ctx.rotate(-0.12);
   ctx.strokeStyle = "rgba(178,58,46,0.75)";
   ctx.lineWidth = 4;
-  ctx.strokeRect(-84, -34, 168, 68);
+  ctx.strokeRect(-78, -30, 156, 60);
   ctx.fillStyle = "rgba(178,58,46,0.75)";
-  ctx.font = '700 24px "Courier New", monospace';
+  ctx.font = '700 22px "Courier New", monospace';
   ctx.textAlign = "center";
-  ctx.fillText("CASE FILE", 0, 9);
+  ctx.fillText("CASE FILE", 0, 8);
   ctx.restore();
 
   // punch holes
