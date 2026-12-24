@@ -3,13 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { complete, run, FASTFETCH_INFO, FEDORA_ART, type OutputLine } from "./commands";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Entry = {
   id: number;
   cwd: string;
   command: string;
   lines: OutputLine[];
+  /** How many output lines have been revealed so far. */
+  visible: number;
 };
+
+// felt timing: a short beat after Enter, then lines trickle in one by one
+const OUTPUT_DELAY = 180;
+const LINE_DELAY = 28;
+const MAX_REVEAL_MS = 900;
 
 const INTRO: OutputLine[] = [
   { kind: "accent", text: "Fedora Linux 43 (Workstation)" },
@@ -71,10 +79,27 @@ export function Terminal() {
   const [maximized, setMaximized] = useState(false);
 
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
   const lastFocused = useRef<HTMLElement | null>(null);
+  const revealTimers = useRef<Set<number>>(new Set());
+
+  const clearRevealTimers = useCallback(() => {
+    revealTimers.current.forEach((id) => window.clearTimeout(id));
+    revealTimers.current.clear();
+  }, []);
+
+  const schedule = useCallback((delay: number, action: () => void) => {
+    const id = window.setTimeout(() => {
+      revealTimers.current.delete(id);
+      action();
+    }, delay);
+    revealTimers.current.add(id);
+  }, []);
+
+  useEffect(() => clearRevealTimers, [clearRevealTimers]);
 
   const focusInput = useCallback(() => {
     window.setTimeout(() => inputRef.current?.focus(), 30);
@@ -88,13 +113,14 @@ export function Terminal() {
 
   // red: close the window and drop the session, like quitting a terminal
   const closeShell = useCallback(() => {
+    clearRevealTimers();
     setEntries([]);
     setHistory([]);
     setCwd("");
     setInput("");
     setHistPos(null);
     minimizeShell();
-  }, [minimizeShell]);
+  }, [clearRevealTimers, minimizeShell]);
 
   const openShell = useCallback(() => {
     lastFocused.current =
@@ -164,6 +190,7 @@ export function Terminal() {
       const result = run(command, { cwd, history });
 
       if (result.clear) {
+        clearRevealTimers();
         setEntries([]);
         setHistory((current) => [...current, command]);
         setInput("");
@@ -171,19 +198,42 @@ export function Terminal() {
         return;
       }
 
+      const id = nextId.current++;
+      const lines = result.lines;
+      const replay = !reducedMotion && lines.length > 0;
+
       setEntries((current) => [
         ...current,
         {
-          id: nextId.current++,
+          id,
           cwd,
           command,
-          lines: result.lines,
+          lines,
+          visible: replay ? 0 : lines.length,
         },
       ]);
       setHistory((current) => [...current, command]);
       setCwd(result.cwd ?? cwd);
       setInput("");
       setHistPos(null);
+
+      if (replay) {
+        const step =
+          lines.length > 1
+            ? Math.min(LINE_DELAY, MAX_REVEAL_MS / (lines.length - 1))
+            : LINE_DELAY;
+        lines.forEach((_, index) => {
+          schedule(OUTPUT_DELAY + index * step, () => {
+            setEntries((current) =>
+              current.map((entry) =>
+                entry.id === id
+                  ? { ...entry, visible: Math.max(entry.visible, index + 1) }
+                  : entry,
+              ),
+            );
+          });
+        });
+      }
 
       if (result.navigate) {
         const target = result.navigate;
@@ -207,7 +257,7 @@ export function Terminal() {
         window.setTimeout(() => minimizeShell(), 380);
       }
     },
-    [cwd, history, router, minimizeShell],
+    [cwd, history, router, minimizeShell, reducedMotion, clearRevealTimers, schedule],
   );
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -398,9 +448,9 @@ export function Terminal() {
                     <span className="text-paper/30">$</span>
                     <span className="text-paper/80">{entry.command}</span>
                   </p>
-                  {entry.lines.length ? (
+                  {entry.visible > 0 ? (
                     <div className="mt-0.5 space-y-0.5">
-                      <OutputLines lines={entry.lines} />
+                      <OutputLines lines={entry.lines.slice(0, entry.visible)} />
                     </div>
                   ) : null}
                 </div>
